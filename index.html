@@ -880,7 +880,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         if (!document.hidden) checkForUpdate();
       });
       window.addEventListener("online", checkForUpdate);
-      window.setInterval(checkForUpdate, 2 * 60 * 1000);
+      window.setInterval(checkForUpdate, 5 * 1000);
     } catch (_) {}
   });
 }
