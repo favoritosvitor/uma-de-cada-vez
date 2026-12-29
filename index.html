@@ -36,7 +36,8 @@ h1{font-size:clamp(28px,7vw,42px);line-height:1.12;letter-spacing:-.035em;margin
 .add-box label{display:block;color:var(--muted);font-size:13px;margin:0 0 8px}
 input[type=text],textarea{width:100%;background:#0e1725;color:var(--text);border:1px solid #35465e;border-radius:12px;padding:13px 14px}
 textarea{resize:vertical;min-height:72px}.add-grid{display:grid;grid-template-columns:1fr auto;gap:9px}.add-extra{margin-top:10px}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 0 8px}.section-title h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:13px}
+.section-title{display:flex;justify-content:space-between;align-items:flex-start;margin:24px 0 8px}
+#pendingLabel{display:block;text-align:right;white-space:pre-line;line-height:1.35;padding-top:2px}.section-title h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:13px}
 .queue-item{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
 .queue-item:last-child{border-bottom:0}.position{width:30px;height:30px;border-radius:10px;background:#24344a;color:var(--accent2);display:grid;place-items:center;font-size:13px;font-weight:750}
 .item-title{font-weight:650;overflow-wrap:anywhere}.item-note{color:var(--muted);font-size:12px;margin-top:3px;white-space:pre-wrap}
@@ -674,6 +675,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       [/\b(escovar os dentes|fio dental|higiene bucal)\b/,"🪥"],
       [/\b(lavar o cabelo|shampoo|condicionador)\b/,"🧴"],
       [/\b(tomar banho|banho)\b/,"🚿"],
+      [/\b(cortar as unhas|cortar unha|cortar unhas|aparar as unhas|aparar unha|aparar unhas)\b/,"✂️"],
       [/\b(fazer as unhas|manicure|pedicure|esmalte)\b/,"💅"]
     ];
     for(const [pattern,emoji] of personalCare){if(pattern.test(text)) return emoji;}
@@ -760,7 +762,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     $("queueCount").textContent=state.queue.length;
     const available=currentBlockIds(state);
     const availableCount=state.queue.filter(t=>available.has(t.id)).length+(state.active&&available.has(state.active.id)?1:0);
-    $("pendingLabel").textContent=`${availableCount} liberadas · ${state.queue.length+ (state.active?1:0)} pendentes`;
+    $("pendingLabel").textContent=`${availableCount} liberadas\n${state.queue.length+ (state.active?1:0)} pendentes`;
     $("doneLabel").textContent=String(state.done.length);
     const list=$("queueList");
     if(!state.queue.length){
