@@ -45,6 +45,12 @@ textarea{resize:vertical;min-height:72px}.add-grid{display:grid;grid-template-co
 .status-pill{display:inline-flex;border:1px solid #3b6657;color:var(--accent);border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700}
 .list-footer{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
 .history-row{padding:12px 0;border-bottom:1px solid var(--line)}.history-row:last-child{border:0}.history-row strong{display:block}.history-row small{color:var(--muted)}
+.completed-dropdown{margin:24px 0 14px;background:#fff;border-radius:18px;box-shadow:0 8px 24px #315b7c16;overflow:hidden}
+.completed-dropdown summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;cursor:pointer;list-style:none;font-weight:700;color:#102F50}
+.completed-dropdown summary::-webkit-details-marker{display:none}
+.completed-dropdown summary::after{content:"⌄";font-size:20px;line-height:1;color:#38566F;transition:transform .18s}
+.completed-dropdown[open] summary::after{transform:rotate(180deg)}
+.completed-dropdown .list-card{margin:0;border-radius:0;box-shadow:none;border-top:1px solid #D7E2EB}
 .modal-backdrop{position:fixed;inset:0;background:#050912cc;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal-backdrop.show{display:flex}
 .modal{width:min(100%,440px);background:#182538;border:1px solid #3b4c64;border-radius:23px;padding:24px;box-shadow:0 25px 80px #0009}
 .modal h2{margin:0 0 9px;font-size:24px}.modal p{color:var(--muted);margin:0 0 20px}.modal-task{font-weight:750;color:var(--text);font-size:18px;margin:12px 0 22px;overflow-wrap:anywhere}
@@ -181,10 +187,10 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
   </div>
   <div class="section-title"><h2>Próximas tarefas</h2><span class="muted" id="pendingLabel">0 na fila</span></div>
   <div class="list-card" id="queueList"></div>
-  <div class="section-title"><h2>Em andamento</h2><span class="status-pill">Não pode ser pulada</span></div>
-  <div class="list-card" id="activeSummary"></div>
-  <div class="section-title"><h2>Concluídas</h2><span class="muted" id="doneLabel">0</span></div>
-  <div class="list-card" id="historyList"></div>
+  <details class="completed-dropdown" id="completedDropdown">
+    <summary><span>Concluídas</span><span class="muted" id="doneLabel">0</span></summary>
+    <div class="list-card" id="historyList"></div>
+  </details>
   <div class="list-footer">
     <button class="secondary" id="exportBtn" type="button">Exportar backup</button>
     <button class="secondary" id="importBtn" type="button">Importar backup</button>
@@ -611,8 +617,10 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           </button>
           <div class="hint" style="margin-top:12px">Toque no círculo quando terminar</div>
+          <button class="danger-btn" id="removeCurrentHomeBtn" type="button" style="margin-top:22px;font-size:13px">Remover tarefa atual</button>
         </div>`;
       $("completeBtn").addEventListener("click",requestComplete);
+      $("removeCurrentHomeBtn").addEventListener("click",removeActiveTask);
     }else{
       area.innerHTML=`
         <div class="task-card">
@@ -648,11 +656,6 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
       list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
     }
-    $("activeSummary").innerHTML=state.active
-      ? `<div class="item-title">${escapeHtml(state.active.title)}</div><div class="item-note">Esta tarefa só pode ser concluída na tela principal ou removida mediante confirmação.</div><div style="margin-top:12px"><button class="danger-btn" id="removeActiveBtn" type="button">Remover tarefa atual</button></div>`
-      : '<div class="muted">Nenhuma tarefa em andamento.</div>';
-    const removeActiveBtn=$("removeActiveBtn");
-    if(removeActiveBtn) removeActiveBtn.addEventListener("click",removeActiveTask);
     $("historyList").innerHTML=state.done.length
       ? state.done.slice(0,30).map(t=>`<div class="history-row"><strong>✓ ${escapeHtml(t.title)}</strong><small>Concluída em ${escapeHtml(formatDate(t.completedAt))}</small></div>`).join("") + (state.done.length>30?`<div class="muted">Mostrando as 30 mais recentes de ${state.done.length} concluídas.</div>`:"")
       : '<div class="muted">As tarefas concluídas aparecerão aqui.</div>';
