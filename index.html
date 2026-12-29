@@ -37,7 +37,7 @@ h1{font-size:clamp(28px,7vw,42px);line-height:1.12;letter-spacing:-.035em;margin
 input[type=text],textarea{width:100%;background:#0e1725;color:var(--text);border:1px solid #35465e;border-radius:12px;padding:13px 14px}
 textarea{resize:vertical;min-height:72px}#newNote{min-height:44px;height:44px;resize:none}.add-grid{display:grid;grid-template-columns:1fr auto;gap:9px}.add-extra{margin-top:10px}
 .section-title{display:flex;justify-content:space-between;align-items:flex-start;margin:24px 0 8px}
-#pendingLabel{display:block;text-align:right;white-space:pre-line;line-height:1.35;padding-top:2px}.section-title h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:13px}
+.section-title h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:13px}
 .queue-item{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
 .queue-item:last-child{border-bottom:0}.position{width:30px;height:30px;border-radius:10px;background:#24344a;color:var(--accent2);display:grid;place-items:center;font-size:13px;font-weight:750}
 .item-title{font-weight:650;overflow-wrap:anywhere}.item-note{color:var(--muted);font-size:12px;margin-top:3px;white-space:pre-wrap}
@@ -192,7 +192,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       <textarea id="newNote" rows="1" maxlength="500" placeholder=""></textarea>
     </div>
   </div>
-  <div class="section-title"><h2>Próximas tarefas</h2><span class="muted" id="pendingLabel">0 na fila</span></div>
+  <div class="section-title"><h2>Próximas tarefas</h2></div>
   <div class="list-card" id="queueList"></div>
   <details class="completed-dropdown" id="completedDropdown">
     <summary><span>Concluídas</span><span class="muted" id="doneLabel">0</span></summary>
