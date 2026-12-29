@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#93A9BC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Uma de Cada Vez">
@@ -52,6 +52,30 @@ textarea{resize:vertical;min-height:72px}.add-grid{display:grid;grid-template-co
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e6f8ef;color:#123326;padding:11px 16px;border-radius:99px;font-size:13px;font-weight:700;transition:.2s;z-index:20;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
 @media(max-width:430px){.app{padding-left:14px;padding-right:14px}.header-actions .icon-btn{padding:9px}.queue-item{grid-template-columns:32px 1fr auto;gap:7px}.mini{padding:7px}.task-card{min-height:310px}}
+
+/* Tema 06: azul névoa profundo */
+:root{color-scheme:light;--bg:#93A9BC;--panel:#C9D5DF;--panel2:#B9C9D6;--line:#AABBC9;--text:#203747;--muted:#4C6274;--accent:#58748D;--accent2:#405F78;--danger:#A34F59;--gold:#806A43}
+body{background:radial-gradient(ellipse at 50% -20%,#D5DFE7 0%,var(--bg) 75%);color:var(--text)}
+button:focus-visible,input:focus-visible{outline-color:#58748D}
+.icon-btn,.secondary,.primary,.danger-btn{border-color:var(--line);background:var(--panel);color:var(--text)}
+.primary{background:#58748D;border-color:#58748D;color:#FFFFFF}
+.secondary{background:#B9C9D6}
+.danger-btn{color:#914B55;background:transparent;border-color:#B98C92}
+.task-card{background:linear-gradient(145deg,#C9D5DF,#B9C9D6);border-color:#AABBC9;box-shadow:0 16px 38px #344B5D22}
+.complete-circle{border-color:#58748D;background:#58748D12;color:#58748D}
+.complete-circle:hover{background:#58748D25}
+.progress{background:#B3C3D0}.progress>span{background:#58748D}
+.add-box,.list-card,.empty,.history-card{background:#C9D5DF;border-color:#AABBC9}
+input[type=text],textarea{background:#E1E8EE;color:#203747;border-color:#AABBC9}
+.position{background:#B2C3D0;color:#405F78}
+.mini{border-color:#AABBC9;background:#B9C9D6;color:#203747}
+.status-pill{border-color:#8299A9;color:#405F78}
+.modal-backdrop{background:#25374688}
+.modal{background:#C9D5DF;border-color:#AABBC9;box-shadow:0 25px 70px #25374644}
+.modal-task{color:#203747}
+.toast{background:#E1EAEF;color:#294355}
+footer{color:#536879}
+
 </style>
 </head>
 <body>
