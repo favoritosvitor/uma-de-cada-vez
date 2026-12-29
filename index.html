@@ -100,6 +100,12 @@ header{align-items:center;padding:34px 0 28px;gap:14px}
   min-height:58px;padding:10px 15px;font-size:14px;font-weight:550;
   box-shadow:0 5px 16px #1b5c9630
 }
+.header-actions .icon-btn.sync-connected{
+  background:#DCECF8;color:#145A88;box-shadow:0 5px 16px #1B5C9628;
+}
+.header-actions .icon-btn.sync-disconnected{
+  background:#FBE5E5;color:#A33D45;box-shadow:0 5px 16px #963B3B20;
+}
 #homeScreen .task-card{
   margin:28px 0 18px;min-height:clamp(310px,58vh,470px);
   background:#fff;border:0;border-radius:30px;padding:38px 25px;
@@ -290,7 +296,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     });
     const data=await response.json();
     if(!response.ok) throw new Error(data.msg || data.message || "Não foi possível renovar a sessão.");
-    syncSession=data; saveSession(); return data;
+    syncSession=data; saveSession(); updateSyncButton(); return data;
   }
   async function authorizedFetch(path, options={}){
     if(!syncConfig || !syncSession) throw new Error("Conecte sua conta de sincronização.");
@@ -403,6 +409,16 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       else if(localChanged) setSyncStatus("Sincronização concluída. Os dispositivos estão alinhados.");
     }catch(e){ setSyncStatus("Sincronização pausada: "+e.message); }
   }
+  function updateSyncButton(){
+    const button=$("syncBtn");
+    if(!button) return;
+    const connected=!!(syncConfig && syncSession && syncSession.access_token);
+    button.textContent=connected?"Conectado":"Desconectado";
+    button.classList.toggle("sync-connected",connected);
+    button.classList.toggle("sync-disconnected",!connected);
+    button.setAttribute("aria-label",connected?"Conta de sincronização conectada":"Conta de sincronização desconectada");
+    button.title=connected?"Conta conectada neste dispositivo":"Nenhuma conta conectada neste dispositivo";
+  }
   function setSyncStatus(message){ const el=$("syncStatus"); if(el) el.textContent=message; }
   let oauthClient = null;
   function getOAuthClient(){
@@ -424,7 +440,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       const {data,error}=await client.auth.exchangeCodeForSession(params.get("code"));
       if(error) throw error;
       if(!data.session) throw new Error("O Google não retornou uma sessão válida.");
-      syncSession=data.session;saveSession();
+      syncSession=data.session;saveSession();updateSyncButton();
       await initializeCloudSync();
       $("syncLogout").style.display="block";
       window.history.replaceState({},document.title,window.location.pathname+window.location.hash);
@@ -496,7 +512,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
         setSyncStatus("Conta criada. Se a confirmação por e-mail estiver habilitada, confirme o e-mail e depois entre.");
         return;
       }
-      syncSession=data; saveSession();
+      syncSession=data; saveSession(); updateSyncButton();
       await initializeCloudSync();
       $("syncLogout").style.display="block";
       $("sbPassword").value="";
@@ -506,7 +522,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
   }
   function disconnectSync(){
     if(!confirm("Desconectar a sincronização apenas deste dispositivo? Os dados locais e os dados na nuvem serão mantidos.")) return;
-    syncSession=null; localStorage.removeItem(SYNC_SESSION_KEY);
+    syncSession=null; localStorage.removeItem(SYNC_SESSION_KEY); updateSyncButton();
     if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
     setSyncStatus("Dispositivo desconectado. Os dados locais foram preservados.");
     $("syncLogout").style.display="none";
@@ -657,6 +673,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     };
     reader.readAsText(file);
   }
+  updateSyncButton();
   $("syncBtn").addEventListener("click",openSyncModal);
   $("syncClose").addEventListener("click",closeSyncModal);
   $("syncModal").addEventListener("click",e=>{if(e.target===$("syncModal"))closeSyncModal();});
