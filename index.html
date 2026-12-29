@@ -194,6 +194,90 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
   .bottom-row{font-size:13px}
 }
 
+
+/* Identidade visual vibrante baseada na referência enviada */
+:root{
+  --bg:#9CE7E5;--panel:#FFFFFF;--panel2:#F8FBFD;--line:#D6E5EA;
+  --text:#102F50;--muted:#38566F;--accent:#287DB5;--accent2:#174D7A;
+}
+html{background:#9CE7E5}
+body{
+  background:
+    radial-gradient(ellipse at 8% 8%,#82BDF5 0%,transparent 34%),
+    radial-gradient(ellipse at 96% 25%,#8CECE4 0%,transparent 38%),
+    radial-gradient(ellipse at 95% 88%,#FFF19A 0%,transparent 32%),
+    radial-gradient(ellipse at 12% 78%,#A4E8F1 0%,transparent 35%),
+    linear-gradient(145deg,#83C7F2 0%,#A5E9E7 53%,#DDF4D8 100%);
+  background-attachment:fixed;color:#102F50;
+}
+.app{max-width:760px}
+header{padding-top:12px}
+.brand{color:#fff;text-shadow:0 1px 3px #245b8b30}
+.brand span,.brand-check{color:#fff}
+.header-actions .icon-btn{background:#FFFFFFD9;backdrop-filter:blur(10px)}
+#manageScreen .manage-section-title{margin-top:72px;margin-bottom:8px}
+#manageScreen .manage-current-heading{position:relative;top:0;margin-top:16px;margin-bottom:8px}
+#manageScreen .manage-section-title h2{font-size:clamp(25px,6vw,34px);font-weight:820;letter-spacing:-.035em}
+#manageScreen .task-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:10px 0 12px;min-height:205px;padding:18px;
+  background:
+    radial-gradient(circle at 6% 18%,#F6C64B 0 7px,transparent 8px),
+    radial-gradient(circle at 12% 19%,#F6C64B 0 5px,transparent 6px),
+    radial-gradient(circle at 91% 13%,#F4B43B 0 13px,transparent 14px),
+    radial-gradient(circle at 9% 87%,#83CDA9 0 6px,transparent 7px),
+    radial-gradient(circle at 88% 84%,#F5C44A 0 8px,transparent 9px),
+    radial-gradient(circle at 94% 67%,#6AAEDC 0 6px,transparent 7px),
+    #fff;
+  border:1px solid #FFFFFF;border-radius:25px;
+  box-shadow:0 14px 30px #387ca52b;
+}
+#manageScreen .task-title{font-size:clamp(23px,5.5vw,32px);font-weight:820}
+#manageScreen .task-emoji{font-size:clamp(78px,20vw,112px);margin:5px auto 7px}
+#manageScreen .task-note{font-size:clamp(13px,3.5vw,16px)}
+#manageScreen .complete-circle{width:48px;height:48px;min-width:48px;background:linear-gradient(145deg,#55B5E8,#2376B5);box-shadow:0 5px 12px #287db53b}
+#manageScreen .task-card .hint{font-size:12px;margin-top:7px!important;color:#243F55}
+#manageScreen .list-card{background:#fff;border:1px solid #fff;border-radius:25px;padding:14px;box-shadow:0 14px 30px #387ca522}
+#manageScreen .current-block{background:#fff;border:1px solid #DCE8ED;border-radius:22px;padding:13px}
+#manageScreen .block-heading{color:#102F50;margin-bottom:14px}
+#manageScreen .block-heading strong{font-size:clamp(19px,4.8vw,26px);font-weight:820}
+#manageScreen .block-heading span{font-size:clamp(10px,2.8vw,13px);color:#38566F}
+#manageScreen .block-grid{gap:9px}
+#manageScreen .block-task{
+  min-height:112px;padding:9px 9px 8px;border-radius:17px;
+  border:1.5px solid #C9D9E2;box-shadow:0 5px 12px #315b7c12;
+  color:#102F50;gap:6px;
+}
+#manageScreen .block-task:nth-child(5n+1){background:#DDF4DE;border-color:#78B98A}
+#manageScreen .block-task:nth-child(5n+2){background:#D9EDFC;border-color:#6BAAD5}
+#manageScreen .block-task:nth-child(5n+3){background:#FFE7B9;border-color:#E6AC4E}
+#manageScreen .block-task:nth-child(5n+4){background:#EADCF8;border-color:#AE88CE}
+#manageScreen .block-task:nth-child(5n){background:#FADCE8;border-color:#D78BA9}
+#manageScreen .block-task.is-active{border:2px solid #D99A32;box-shadow:0 6px 15px #D99A3230;color:#102F50}
+#manageScreen .block-task.is-done{border:2px solid #67A97A;color:#174A2A}
+#manageScreen .block-task.is-removed{background:#D9DEE3;border-color:#AAB5BE;color:#4B5964}
+#manageScreen .block-task-number{width:26px;height:26px;border-radius:9px;background:#FFFFFFB8;color:#174D7A;font-size:14px}
+#manageScreen .block-task:nth-child(5n+1) .block-task-number{background:#5BAA77;color:#fff}
+#manageScreen .block-task:nth-child(5n+2) .block-task-number{background:#4299D0;color:#fff}
+#manageScreen .block-task:nth-child(5n+3) .block-task-number{background:#E59A32;color:#fff}
+#manageScreen .block-task:nth-child(5n+4) .block-task-number{background:#A57AC8;color:#fff}
+#manageScreen .block-task:nth-child(5n) .block-task-number{background:#D66F9B;color:#fff}
+#manageScreen .block-task-title{font-size:clamp(12px,3.2vw,16px);line-height:1.25;font-weight:780}
+#manageScreen .block-task-status{color:#245B88}
+#manageScreen .block-current-label{font-size:12px;color:#102F50}
+#manageScreen .block-task-actions .mini{border:0;border-radius:99px;background:#FFFFFFB8;color:#173C5A;padding:6px 10px}
+#manageScreen .queue-more{background:#fff;border:1px solid #D7E2EB;border-radius:17px}
+#manageScreen .queue-more summary{padding:17px;color:#102F50;font-size:15px;font-weight:750}
+#manageScreen .add-box{background:#fff;border-radius:22px}
+#manageScreen input[type=text],#manageScreen textarea{background:#F7FAFC;border-color:#D5E1EA}
+#manageScreen .primary{background:linear-gradient(145deg,#3B91C9,#24649A);border:0;color:#fff;border-radius:14px;box-shadow:0 5px 13px #24649a30}
+#manageScreen .completed-dropdown{background:#fff}
+@media(max-width:430px){
+  #manageScreen .manage-section-title h2{font-size:30px}
+  #manageScreen .block-task{min-height:108px;padding:8px 7px}
+  #manageScreen .block-task-title{font-size:12px}
+}
+
 </style>
 </head>
 <body>
@@ -916,7 +1000,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 64)";
+          status.textContent = "Atualizado às " + time + " (v. 65)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
