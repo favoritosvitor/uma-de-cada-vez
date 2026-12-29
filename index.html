@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Uma de Cada Vez">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>Uma de Cada Vez</title>
 <style>
 :root{color-scheme:dark;--bg:#0d1421;--panel:#151f30;--panel2:#1b2940;--line:#2b3a52;--text:#f3f6fb;--muted:#9eacc1;--accent:#8ee3bd;--accent2:#b7f2d6;--danger:#ff8e91;--gold:#f2cb82}
@@ -61,6 +61,7 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
   <div class="header-actions">
     <button class="icon-btn" id="homeBtn" type="button">Tarefa atual</button>
     <button class="icon-btn" id="manageBtn" type="button">Fila <span id="queueCount">0</span></button>
+    <button class="icon-btn" id="syncBtn" type="button">Sincronizar</button>
   </div>
 </header>
 
@@ -109,7 +110,31 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
   <p class="muted">A ordem pode ser alterada apenas entre tarefas ainda não iniciadas. Use as setas para mover cada item.</p>
 </section>
 </main>
-<footer>Seus dados ficam salvos neste dispositivo e neste navegador.</footer>
+<footer>Sem sincronização, os dados ficam neste dispositivo. Conecte o Supabase em “Sincronizar” para compartilhar a fila entre dispositivos.</footer>
+</div>
+
+
+<div class="modal-backdrop" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+  <div class="modal">
+    <div class="eyebrow">Entre dispositivos</div>
+    <h2 id="syncTitle">Sincronização</h2>
+    <p id="syncStatus">Conecte uma conta para manter a mesma fila no Windows e no iPhone.</p>
+    <label class="muted" for="sbUrl">Supabase Project URL</label>
+    <input id="sbUrl" type="text" placeholder="https://seu-projeto.supabase.co" autocomplete="url">
+    <label class="muted" for="sbKey" style="display:block;margin-top:10px">Supabase publishable/anon key</label>
+    <textarea id="sbKey" rows="2" placeholder="Cole aqui a chave publishable ou anon (nunca use secret/service_role)"></textarea>
+    <label class="muted" for="sbEmail" style="display:block;margin-top:10px">E-mail</label>
+    <input id="sbEmail" type="text" placeholder="seu@email.com" autocomplete="username">
+    <label class="muted" for="sbPassword" style="display:block;margin-top:10px">Senha da conta de sincronização</label>
+    <input id="sbPassword" type="password" placeholder="Senha" autocomplete="current-password">
+    <div class="modal-actions" style="margin-top:16px;flex-wrap:wrap">
+      <button class="secondary" id="syncClose" type="button">Fechar</button>
+      <button class="secondary" id="syncSignup" type="button">Criar conta</button>
+      <button class="primary" id="syncLogin" type="button">Entrar e sincronizar</button>
+    </div>
+    <button class="danger-btn" id="syncLogout" type="button" style="width:100%;margin-top:10px;display:none">Desconectar este dispositivo</button>
+    <p class="muted" style="margin-top:14px;font-size:11px">Use somente a chave pública publishable/anon do Supabase. Nunca use a chave secret/service_role. A senha não é armazenada pelo aplicativo.</p>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -130,11 +155,24 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
 (() => {
   "use strict";
   const STORAGE_KEY = "uma-de-cada-vez-v1";
+  const SYNC_CONFIG_KEY = "uma-de-cada-vez-supabase-config-v1";
+  const SYNC_SESSION_KEY = "uma-de-cada-vez-supabase-session-v1";
   const $ = id => document.getElementById(id);
   const fresh = () => ({active:null, queue:[], done:[]});
   let state = load();
   let toastTimer;
+  let syncTimer = null;
+  let pollTimer = null;
+  let syncBusy = false;
+  let suppressSync = false;
+  let lastRemoteUpdatedAt = null;
+  let syncConfig = readJson(SYNC_CONFIG_KEY, null);
+  let syncSession = readJson(SYNC_SESSION_KEY, null);
 
+  function readJson(key, fallback){
+    try{ const value=localStorage.getItem(key); return value?JSON.parse(value):fallback; }
+    catch(e){ return fallback; }
+  }
   function load(){
     try{
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -147,6 +185,143 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
   function save(){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     catch(e){ showToast("Não foi possível salvar. Verifique o espaço disponível no navegador."); }
+    if(!suppressSync) scheduleCloudSave();
+  }
+  function saveSession(){ localStorage.setItem(SYNC_SESSION_KEY, JSON.stringify(syncSession)); }
+  function saveConfig(){ localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig)); }
+  function normalizeBaseUrl(value){ return String(value||"").trim().replace(/\/+$/,""); }
+  function supabaseHeaders(token){
+    return {
+      "apikey": syncConfig.anonKey,
+      "Authorization": "Bearer " + (token || syncConfig.anonKey),
+      "Content-Type": "application/json"
+    };
+  }
+  async function refreshSession(){
+    if(!syncSession || !syncSession.refresh_token) throw new Error("Sua sessão expirou. Entre novamente.");
+    const response = await fetch(syncConfig.url + "/auth/v1/token?grant_type=refresh_token", {
+      method:"POST",
+      headers:supabaseHeaders(syncConfig.anonKey),
+      body:JSON.stringify({refresh_token:syncSession.refresh_token})
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.msg || data.message || "Não foi possível renovar a sessão.");
+    syncSession=data; saveSession(); return data;
+  }
+  async function authorizedFetch(path, options={}){
+    if(!syncConfig || !syncSession) throw new Error("Conecte sua conta de sincronização.");
+    let response=await fetch(syncConfig.url + path,{
+      ...options,
+      headers:{...supabaseHeaders(syncSession.access_token),...(options.headers||{})}
+    });
+    if(response.status===401){
+      await refreshSession();
+      response=await fetch(syncConfig.url + path,{
+        ...options,
+        headers:{...supabaseHeaders(syncSession.access_token),...(options.headers||{})}
+      });
+    }
+    return response;
+  }
+  function scheduleCloudSave(){
+    if(!syncConfig || !syncSession || suppressSync) return;
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(()=>pushCloudState().catch(e=>setSyncStatus("Erro ao sincronizar: "+e.message)),700);
+  }
+  async function pushCloudState(){
+    if(syncBusy || !syncConfig || !syncSession) return;
+    syncBusy=true;
+    try{
+      const response=await authorizedFetch("/rest/v1/task_states?on_conflict=user_id",{
+        method:"POST",
+        headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+        body:JSON.stringify({user_id:syncSession.user.id,data:state,updated_at:new Date().toISOString()})
+      });
+      if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.message||"Falha ao gravar os dados na nuvem.");}
+      setSyncStatus("Sincronizado. Esta conta está conectada neste dispositivo.");
+      lastRemoteUpdatedAt=new Date().toISOString();
+    }finally{syncBusy=false;}
+  }
+  async function fetchCloudState(){
+    const response=await authorizedFetch("/rest/v1/task_states?user_id=eq."+encodeURIComponent(syncSession.user.id)+"&select=data,updated_at");
+    if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.message||"Falha ao consultar a nuvem.");}
+    const rows=await response.json();
+    return rows[0] || null;
+  }
+  function validState(data){
+    return data && (data.active===null || typeof data.active==="object") && Array.isArray(data.queue) && Array.isArray(data.done);
+  }
+  async function initializeCloudSync(){
+    const remote=await fetchCloudState();
+    if(!remote){
+      await pushCloudState();
+      return;
+    }
+    lastRemoteUpdatedAt=remote.updated_at || null;
+    const useCloud=confirm("Já existe uma fila sincronizada nesta conta.\\n\\nOK: carregar a fila da nuvem neste dispositivo.\\nCancelar: manter os dados deste dispositivo e enviá-los para a nuvem.");
+    if(useCloud && validState(remote.data)){
+      suppressSync=true; state=remote.data; localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); suppressSync=false;
+      render();
+      setSyncStatus("Dados da nuvem carregados neste dispositivo.");
+    }else{
+      await pushCloudState();
+    }
+  }
+  async function pollCloudState(){
+    if(!syncConfig || !syncSession || syncBusy || syncTimer || document.hidden) return;
+    try{
+      const remote=await fetchCloudState();
+      if(remote && validState(remote.data) && remote.updated_at && (!lastRemoteUpdatedAt || remote.updated_at>lastRemoteUpdatedAt)){
+        lastRemoteUpdatedAt=remote.updated_at;
+        suppressSync=true; state=remote.data; localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); suppressSync=false;
+        render();
+        setSyncStatus("Fila atualizada a partir de outro dispositivo.");
+      }
+    }catch(e){ setSyncStatus("Sincronização pausada: "+e.message); }
+  }
+  function setSyncStatus(message){ const el=$("syncStatus"); if(el) el.textContent=message; }
+  function openSyncModal(){
+    $("syncModal").classList.add("show");
+    $("sbUrl").value=syncConfig?.url||"";
+    $("sbKey").value=syncConfig?.anonKey||"";
+    $("sbEmail").value=syncSession?.user?.email||"";
+    $("sbPassword").value="";
+    $("syncLogout").style.display=syncSession?"block":"none";
+    setSyncStatus(syncSession?"Conta conectada neste dispositivo.":"Configure o Supabase e entre com sua conta.");
+  }
+  function closeSyncModal(){ $("syncModal").classList.remove("show"); }
+  async function connectSync(createAccount){
+    const url=normalizeBaseUrl($("sbUrl").value);
+    const anonKey=$("sbKey").value.trim();
+    const email=$("sbEmail").value.trim();
+    const password=$("sbPassword").value;
+    if(!(url.startsWith("https://") && url.endsWith(".supabase.co"))){setSyncStatus("Informe a Project URL do Supabase, por exemplo https://abc.supabase.co.");return;}
+    if(!anonKey || !email || password.length<8){setSyncStatus("Preencha a chave pública, e-mail e senha (mínimo de 8 caracteres).");return;}
+    syncConfig={url,anonKey}; saveConfig();
+    setSyncStatus(createAccount?"Criando conta...":"Entrando...");
+    const endpoint=createAccount?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+    try{
+      const response=await fetch(url+endpoint,{method:"POST",headers:supabaseHeaders(anonKey),body:JSON.stringify({email,password})});
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.msg||data.message||data.error_description||"Não foi possível autenticar.");
+      if(!data.access_token){
+        setSyncStatus("Conta criada. Se a confirmação por e-mail estiver habilitada, confirme o e-mail e depois entre.");
+        return;
+      }
+      syncSession=data; saveSession();
+      await initializeCloudSync();
+      $("syncLogout").style.display="block";
+      $("sbPassword").value="";
+      setSyncStatus("Conectado e sincronizado. Use o mesmo projeto, e-mail e senha no outro dispositivo.");
+      if(!pollTimer) pollTimer=setInterval(pollCloudState,8000);
+    }catch(e){setSyncStatus("Não foi possível conectar: "+e.message);}
+  }
+  function disconnectSync(){
+    if(!confirm("Desconectar a sincronização apenas deste dispositivo? Os dados locais e os dados na nuvem serão mantidos.")) return;
+    syncSession=null; localStorage.removeItem(SYNC_SESSION_KEY);
+    if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+    setSyncStatus("Dispositivo desconectado. Os dados locais foram preservados.");
+    $("syncLogout").style.display="none";
   }
   function id(){ return (Date.now().toString(36) + Math.random().toString(36).slice(2,8)); }
   function escapeHtml(value){
@@ -295,6 +470,13 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
     };
     reader.readAsText(file);
   }
+  $("syncBtn").addEventListener("click",openSyncModal);
+  $("syncClose").addEventListener("click",closeSyncModal);
+  $("syncModal").addEventListener("click",e=>{if(e.target===$("syncModal"))closeSyncModal();});
+  $("syncLogin").addEventListener("click",()=>connectSync(false));
+  $("syncSignup").addEventListener("click",()=>connectSync(true));
+  $("syncLogout").addEventListener("click",disconnectSync);
+  if(syncSession && syncConfig){pollTimer=setInterval(pollCloudState,8000);setSyncStatus("Conta conectada neste dispositivo.");}
   $("homeBtn").addEventListener("click",()=>switchScreen("home"));
   $("manageBtn").addEventListener("click",()=>switchScreen("manage"));
   $("addBtn").addEventListener("click",addTask);
