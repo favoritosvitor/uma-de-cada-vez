@@ -125,6 +125,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
   box-shadow:0 16px 36px #315b7c24
 }
 .task-title{color:#102F50;font-size:clamp(27px,6.6vw,40px);font-weight:780}
+.task-emoji{font-size:clamp(34px,9vw,48px);line-height:1.15;margin:8px auto 12px;min-height:1.15em}
 .task-note{color:#24445F;font-size:clamp(16px,4vw,20px)}
 #homeScreen .primary{
   background:#28699D;border:0;color:#fff;border-radius:19px;
@@ -614,12 +615,39 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     const d=new Date(iso); if(Number.isNaN(d.getTime())) return "";
     return d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
   }
+  function taskEmoji(task){
+    const text=String((task&&task.title)||"")+" "+String((task&&task.note)||"");
+    const rules=[
+      [/\b(academia|muscula|treino|exerc[ií]cio|correr|corrida|caminhada|alongamento|bike|bicicleta)\b/i,"🏋️"],
+      [/\b(m[eé]dico|consulta|hospital|cl[ií]nica|exame|rem[eé]dio|medicamento|vacina|sa[uú]de|dentista)\b/i,"🩺"],
+      [/\b(estudar|estudo|prova|curso|aula|livro|ler|leitura|revisar|revis[aã]o|apostila|faculdade)\b/i,"📚"],
+      [/\b(trabalho|reuni[aã]o|emprego|curr[ií]culo|entrevista|relat[oó]rio|projeto|cliente)\b/i,"💼"],
+      [/\b(limpar|faxina|lavar|arrumar|organizar|casa|quarto|cozinha|banheiro|roupa)\b/i,"🧹"],
+      [/\b(comprar|mercado|supermercado| feira|loja|pedido|encomenda)\b/i,"🛒"],
+      [/\b(cozinhar|receita|almo[cç]o|jantar|comida|refei[cç][aã]o|preparar.*comida)\b/i,"🍳"],
+      [/\b(pagar|conta|boleto|banco|dinheiro|imposto|fatura|financeir)\b/i,"💳"],
+      [/\b(ligar|telefonar|telefone|mensagem|whatsapp|responder|e-mail|email)\b/i,"📱"],
+      [/\b(escrever|redigir|texto|documento|formul[aá]rio|preencher|enviar)\b/i,"✍️"],
+      [/\b dirigir|carro|mec[aâ]nic|combust[ií]vel|oficina|pneu|ve[ií]culo\b/i,"🚗"],
+      [/\b(viagem|viajar|passagem|avi[aã]o|hotel|mala|reservar)\b/i,"✈️"],
+      [/\b(plantar|jardim|planta|regar|horta)\b/i,"🌱"],
+      [/\b(m[uú]sica|viol[aã]o|guitarra|piano|cantar|instrumento)\b/i,"🎵"],
+      [/\b(computador|notebook|pc|windows|linux|ipad|iphone|instalar|configurar|atualizar|internet|senha|backup)\b/i,"💻"],
+      [/\b(praia|mar|piscina|nadar|passeio|parque|caminhar ao ar livre)\b/i,"🌊"],
+      [/\b(fotograf|foto|imagem|desenho|pintar|arte|design)\b/i,"🎨"],
+      [/\b(igreja|oração|orar|culto|bíblia)\b/i,"🙏"],
+      [/\b(pet|cachorro|c[aã]o|gato|veterin[aá]rio|animal)\b/i,"🐾"]
+    ];
+    for(const [pattern,emoji] of rules){if(pattern.test(text)) return emoji;}
+    return "📌";
+  }
   function renderHome(){
     const area=$("currentArea");
     if(state.active){
       area.innerHTML=`
         <div class="task-card">
           <div class="task-title">${escapeHtml(state.active.title)}</div>
+          <div class="task-emoji" aria-hidden="true">${taskEmoji(state.active)}</div>
           ${state.active.note?`<div class="task-note">${escapeHtml(state.active.note)}</div>`:""}
           <button class="complete-circle" id="completeBtn" type="button" aria-label="Marcar tarefa como concluída" title="Marcar como concluída">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
