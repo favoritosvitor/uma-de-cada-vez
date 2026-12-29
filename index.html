@@ -931,11 +931,12 @@ html{background:#4B9DE5}
     });
     const currentRows=(pendingByBlock.get(currentBlock)||[]).map(makeRow).join("");
     const futureBlocks=[...pendingByBlock.entries()].filter(([block])=>block>currentBlock).sort((a,b)=>a[0]-b[0]);
-    const futureHtml=futureBlocks.map(([block,ids])=>`
+    const futureIds=futureBlocks.flatMap(([,ids])=>ids);
+    const futureHtml=futureIds.length?`
       <details class="queue-more queue-block-more">
-        <summary>Bloco ${block+1} · ${ids.length} tarefa${ids.length===1?"":"s"}</summary>
-        <div class="queue-more-list">${ids.map(makeRow).join("")}</div>
-      </details>`).join("");
+        <summary>${futureIds.length} tarefa${futureIds.length===1?"":"s"}</summary>
+        <div class="queue-more-list">${futureIds.map(makeRow).join("")}</div>
+      </details>`:"";
     list.innerHTML=(currentRows||'<div class="empty"><strong>Nenhuma tarefa pendente neste bloco</strong></div>')+futureHtml;
     list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
     list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
@@ -1043,7 +1044,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 68)";
+          status.textContent = "Atualizado às " + time + " (v. 69)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
