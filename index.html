@@ -771,10 +771,11 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       const allowed=currentBlockIds(state);
       const queueRows=state.queue.map((t)=>{
         const order=state.ledger.indexOf(t.id)+1;
+        const blockOrder=order>0?((order-1)%5)+1:0;
         const canRun=allowed.has(t.id);
         return `
         <div class="queue-item">
-          <div class="position">${order>0?order:"·"}</div>
+          <div class="position">${blockOrder>0?blockOrder:"·"}</div>
           <div><div class="item-title">${escapeHtml(t.title)}</div>${t.note?`<div class="item-note">${escapeHtml(t.note)}</div>`:""}${canRun?"":'<div class="item-note">Bloqueada até concluir ou remover o bloco anterior</div>'}</div>
           <div class="item-actions">
             ${canRun?`<button class="mini" data-run="${escapeHtml(t.id)}" aria-label="Executar esta tarefa" title="Executar">▶</button>`:'<span class="muted" aria-label="Bloqueada">🔒</span>'}
@@ -783,9 +784,9 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
           </div>
         </div>`;
       });
-      const firstThree=queueRows.slice(0,3).join("");
-      const remaining=queueRows.slice(3).join("");
-      list.innerHTML=firstThree+(remaining?`<details class="queue-more"><summary>Mostrar mais ${state.queue.length-3} tarefa${state.queue.length-3===1?"":"s"}</summary><div class="queue-more-list">${remaining}</div></details>`:"");
+      const firstFive=queueRows.slice(0,5).join("");
+      const remaining=queueRows.slice(5).join("");
+      list.innerHTML=firstFive+(remaining?`<details class="queue-more"><summary>Mostrar mais ${state.queue.length-5} tarefa${state.queue.length-5===1?"":"s"}</summary><div class="queue-more-list">${remaining}</div></details>`:"");
       list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
       list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
       list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
