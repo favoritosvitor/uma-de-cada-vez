@@ -67,9 +67,6 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
 
 <main>
 <section id="homeScreen" class="screen active">
-  <div class="eyebrow">Seu único próximo passo</div>
-  <h1>Faça uma coisa.<br>Depois, a próxima.</h1>
-  <p class="sub">A tarefa seguinte só é liberada quando você confirma a conclusão da atual.</p>
   <div id="currentArea"></div>
   <div class="bottom-row">
     <span id="progressLabel">Nenhuma tarefa concluída</span>
@@ -110,7 +107,7 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
   <p class="muted">A ordem pode ser alterada apenas entre tarefas ainda não iniciadas. Use as setas para mover cada item.</p>
 </section>
 </main>
-<footer>Sem sincronização, os dados ficam neste dispositivo. Conecte o Supabase em “Sincronizar” para compartilhar a fila entre dispositivos.</footer>
+
 </div>
 
 
@@ -433,7 +430,6 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
     if(state.active){
       area.innerHTML=`
         <div class="task-card">
-          <div class="task-number">TAREFA ATUAL</div>
           <div class="task-title">${escapeHtml(state.active.title)}</div>
           ${state.active.note?`<div class="task-note">${escapeHtml(state.active.note)}</div>`:""}
           <button class="complete-circle" id="completeBtn" type="button" aria-label="Marcar tarefa como concluída" title="Marcar como concluída">
@@ -445,7 +441,6 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
     }else{
       area.innerHTML=`
         <div class="task-card">
-          <div class="task-number">NENHUMA TAREFA ATIVA</div>
           <div class="task-title">${state.done.length?"Fila concluída por enquanto.":"Sua tela está livre."}</div>
           <div class="task-note">${state.done.length?"Você concluiu tudo o que estava na fila. Adicione novas tarefas quando quiser.":"Adicione sua primeira tarefa para começar a sequência."}</div>
           <button class="primary" id="emptyAddBtn" style="margin-top:28px" type="button">Adicionar tarefa</button>
