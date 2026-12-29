@@ -773,7 +773,15 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     const reloadForUpdate = () => {
       if (reloading) return;
       reloading = true;
-      window.location.reload();
+      let notice = document.getElementById("appUpdateNotice");
+      if (!notice) {
+        notice = document.createElement("div");
+        notice.id = "appUpdateNotice";
+        notice.textContent = "Atualizando aplicativo…";
+        notice.style.cssText = "position:fixed;z-index:9999;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:8px 13px;border-radius:12px;background:#304F6A;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px #172b3b44;pointer-events:none;white-space:nowrap";
+        document.body.appendChild(notice);
+      }
+      window.setTimeout(() => window.location.reload(), 450);
     };
     navigator.serviceWorker.addEventListener("controllerchange", reloadForUpdate);
     try {
