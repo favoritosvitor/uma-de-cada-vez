@@ -308,6 +308,20 @@ html{background:#4B9DE5}
   color:#65727C!important;
 }
 
+
+/* Retorno da fila ao layout anterior em linhas simples */
+#manageScreen .list-card{background:#fff;border:0;border-radius:18px;padding:16px;box-shadow:0 8px 24px #315b7c16}
+#manageScreen .queue-item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #D7E2EB;background:transparent;border-radius:0;box-shadow:none;min-height:0}
+#manageScreen .queue-item:last-child{border-bottom:0}
+#manageScreen .queue-item .position{width:30px;height:30px;border-radius:10px;background:#E5EEF5;color:#245B88;display:grid;place-items:center;font-size:13px;font-weight:750}
+#manageScreen .queue-item .item-title{font-size:15px;font-weight:650;color:#102F50}
+#manageScreen .queue-item .item-note{font-size:12px;color:#587187}
+#manageScreen .queue-item-locked{opacity:.58}
+#manageScreen .queue-item .item-actions{display:flex;gap:5px}
+#manageScreen .queue-item .mini{border:1px solid #D5E1EA;background:#EEF4F8;color:#173C5A;border-radius:9px;padding:7px 9px;font-size:13px}
+#manageScreen .queue-more{margin-top:8px;background:#F3F7FA;border:1px solid #D7E2EB;border-radius:12px;overflow:hidden}
+#manageScreen .queue-more summary{padding:12px 14px;text-align:center;color:#174D7A;font-size:13px;font-weight:650}
+
 </style>
 </head>
 <body>
@@ -890,43 +904,35 @@ html{background:#4B9DE5}
     const deleted=new Set(state.deleted||[]);
     const fulfilled=fulfilledIds(state);
     const firstPending=state.ledger.findIndex(id=>!fulfilled.has(id));
-    const currentStart=firstPending<0?Math.max(0,Math.floor(Math.max(0,state.ledger.length-1)/5)*5):Math.floor(firstPending/5)*5;
-    const currentIds=state.ledger.slice(currentStart,currentStart+5);
-    const blockCount=Math.ceil(state.ledger.length/5);
-    function tile(id,index){
+    const currentStart=firstPending<0?state.ledger.length:Math.floor(firstPending/5)*5;
+    const currentIds=new Set(state.ledger.slice(currentStart,currentStart+5));
+    const rows=state.ledger.filter(id=>!state.done.some(t=>t.id===id)&&!deleted.has(id)&&!(state.active&&state.active.id===id)).map((id)=>{
       const task=tasks.get(id);
-      const isActive=!!(state.active&&state.active.id===id);
-      const isDone=state.done.some(t=>t.id===id);
-      const isDeleted=deleted.has(id);
-      const status=isActive?"Em andamento":isDone?"Concluída":isDeleted?"Removida":"Na fila";
-      return `<div class="block-task ${isActive?"is-active":isDone?"is-done":isDeleted?"is-removed":""}">
-        <div class="block-task-top"><span class="block-task-number">${index+1}</span><span class="block-task-status">${isActive?"●":isDone?"✓":isDeleted?"×":" "}</span></div>
-        <div class="block-task-title">${task?escapeHtml(task.title):"Tarefa removida"}</div>
-        ${task&&task.note?`<div class="block-task-note">${escapeHtml(task.note)}</div>`:""}
-        <div class="block-task-actions">
-          ${task&&!isActive&&!isDone&&!isDeleted?`<button class="mini" data-run="${escapeHtml(id)}" title="Executar" aria-label="Executar esta tarefa">▶</button><button class="mini" data-edit="${escapeHtml(id)}" title="Editar" aria-label="Editar tarefa">✎</button><button class="mini" data-remove="${escapeHtml(id)}" title="Remover" aria-label="Remover tarefa">×</button>`:""}
-          ${isActive?'<span class="block-current-label">Atual</span>':""}
-        </div>
-      </div>`;
+      const order=state.ledger.indexOf(id);
+      const unlocked=currentIds.has(id);
+      return `
+        <div class="queue-item ${unlocked?"":"queue-item-locked"}">
+          <div class="position">${order+1}</div>
+          <div>
+            <div class="item-title">${task?escapeHtml(task.title):"Tarefa removida"}</div>
+            ${task&&task.note?`<div class="item-note">${escapeHtml(task.note)}</div>`:""}
+            ${unlocked?"":'<div class="item-note">🔒 Aguardando o bloco anterior</div>'}
+          </div>
+          <div class="item-actions">
+            ${unlocked&&task?`<button class="mini" data-run="${escapeHtml(id)}" aria-label="Executar tarefa" title="Executar">▶</button><button class="mini" data-edit="${escapeHtml(id)}" aria-label="Editar tarefa" title="Editar">✎</button><button class="mini" data-remove="${escapeHtml(id)}" aria-label="Remover tarefa" title="Remover">×</button>`:""}
+          </div>
+        </div>`;
+    });
+    if(!rows.length){
+      list.innerHTML='<div class="empty"><strong>A fila está vazia</strong>Adicione tarefas acima para começar.</div>';
+    }else{
+      const firstThree=rows.slice(0,3).join("");
+      const remaining=rows.slice(3).join("");
+      list.innerHTML=firstThree+(remaining?`<details class="queue-more"><summary>Mostrar mais ${rows.length-3} tarefa${rows.length-3===1?"":"s"}</summary><div class="queue-more-list">${remaining}</div></details>`:"");
+      list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
+      list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
+      list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
     }
-    const currentTiles=currentIds.map((id,i)=>tile(id,i)).join("");
-    const futureBlocks=[];
-    for(let start= currentStart+5;start<state.ledger.length;start+=5){
-      const ids=state.ledger.slice(start,start+5);
-      const number=Math.floor(start/5)+1;
-      futureBlocks.push(`<details class="future-block"><summary><strong>Bloco ${number}</strong><span>${ids.length} tarefa${ids.length===1?"":"s"} · bloqueado</span></summary><div class="block-grid">${ids.map((id,i)=>tile(id,i)).join("")}</div></details>`);
-    }
-    list.innerHTML=`
-      <div class="current-block">
-        <div class="block-heading"><strong>Bloco ${Math.floor(currentStart/5)+1}</strong><span>Bloco em vigor</span></div>
-        <div class="block-grid">${currentTiles||'<div class="empty">Nenhuma tarefa neste bloco.</div>'}</div>
-      </div>
-      ${futureBlocks.length?`<details class="queue-more future-blocks"><summary>Próximos blocos (${futureBlocks.length})</summary><div class="future-block-list">${futureBlocks.join("")}</div></details>`:""}
-      ${!state.ledger.length?'<div class="empty"><strong>A fila está vazia</strong>Adicione tarefas acima para começar.</div>':""}
-    `;
-    list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
-    list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
-    list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
     const removeCurrentBtn=$("removeCurrentBtn");
     if(removeCurrentBtn){removeCurrentBtn.disabled=!state.active;removeCurrentBtn.addEventListener("click",removeActiveTask);}
     $("historyList").innerHTML=state.done.length
@@ -1030,7 +1036,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 66)";
+          status.textContent = "Atualizado às " + time + " (v. 67)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
