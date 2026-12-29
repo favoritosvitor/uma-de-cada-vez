@@ -174,22 +174,12 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
 <header>
   <div class="brand"><span class="brand-top">UMA DE CADA VEZ</span><small class="brand-check" id="appCheckStatus">Verificando versão…</small></div>
   <div class="header-actions">
-    <button class="icon-btn" id="homeBtn" type="button">Início</button>
-    <button class="icon-btn" id="manageBtn" type="button">Fila <span id="queueCount">0</span></button>
     <button class="icon-btn" id="syncBtn" type="button">Sincronizar</button>
   </div>
 </header>
 
 <main>
-<section id="homeScreen" class="screen active">
-  <div id="currentArea"></div>
-  <div class="bottom-row">
-    <span id="progressCount">0 concluídas</span>
-  </div>
-  <div class="progress"><span id="progressBar"></span></div>
-</section>
-
-<section id="manageScreen" class="screen">
+<section id="manageScreen" class="screen active">
   <div class="section-title manage-section-title manage-current-heading"><h2>Próxima tarefa</h2></div>
   <div id="manageCurrentArea"></div>
   <div class="section-title manage-section-title"><h2>Fila</h2></div>
@@ -591,14 +581,6 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     const el=$("toast"); el.textContent=message; el.classList.add("show");
     clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2300);
   }
-  function switchScreen(name){
-    $("homeScreen").classList.toggle("active",name==="home");
-    $("manageScreen").classList.toggle("active",name==="manage");
-    $("homeBtn").setAttribute("aria-pressed",String(name==="home"));
-    $("manageBtn").setAttribute("aria-pressed",String(name==="manage"));
-    render();
-    window.scrollTo({top:0,behavior:"smooth"});
-  }
   function promoteNextFor(data){
     ensureLedger(data);
     const allowed=currentBlockIds(data);
@@ -740,35 +722,6 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     if(/\b(enviar|entregar|protocolar)\b/.test(text)) return "📤";
     return "📝";
   }
-  function renderHome(){
-    const area=$("currentArea");
-    if(state.active){
-      area.innerHTML=`
-        <div class="task-card">
-          <div class="task-title">${escapeHtml(state.active.title)}</div>
-          <div class="task-emoji" aria-hidden="true">${taskEmoji(state.active)}</div>
-          ${state.active.note?`<div class="task-note">${escapeHtml(state.active.note)}</div>`:""}
-          <button class="complete-circle" id="completeBtn" type="button" aria-label="Marcar tarefa como concluída" title="Marcar como concluída">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          </button>
-          <div class="hint" style="margin-top:12px">Toque no círculo quando terminar</div>
-        </div>`;
-      $("completeBtn").addEventListener("click",requestComplete);
-    }else{
-      area.innerHTML=`
-        <div class="task-card">
-          <div class="task-title">${state.done.length?"Fila concluída por enquanto.":"Sua tela está livre."}</div>
-          <div class="task-note">${state.done.length?"Você concluiu tudo o que estava na fila. Adicione novas tarefas quando quiser.":"Adicione sua primeira tarefa para começar a sequência."}</div>
-          <button class="primary" id="emptyAddBtn" style="margin-top:28px" type="button">Adicionar tarefa</button>
-        </div>`;
-      $("emptyAddBtn").addEventListener("click",()=>{switchScreen("manage");$("newTask").focus();});
-    }
-    const done=state.done.length;
-
-    $("progressCount").textContent=`${done} concluídas`;
-    const total=done+state.queue.length+(state.active?1:0);
-    $("progressBar").style.width=total?`${Math.round(done/total*100)}%`:"0%";
-  }
   function renderManageCurrent(){
     const area=$("manageCurrentArea");
     if(state.active){
@@ -788,7 +741,6 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     }
   }
   function renderQueue(){
-    $("queueCount").textContent=state.queue.length;
     const available=currentBlockIds(state);
     const availableCount=state.queue.filter(t=>available.has(t.id)).length+(state.active&&available.has(state.active.id)?1:0);
 
@@ -829,7 +781,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       : '<div class="muted">As tarefas concluídas aparecerão aqui.</div>';
   }
   // Renderizar ou trocar de tela nunca deve gravar dados nem disparar sincronização.
-  function render(){renderHome();renderManageCurrent();renderQueue();}
+  function render(){renderManageCurrent();renderQueue();}
   function exportBackup(){
     const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob);const a=document.createElement("a");
@@ -866,30 +818,6 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     pollCloudState(); // Recupera imediatamente alterações feitas no outro aparelho.
     document.addEventListener("visibilitychange",()=>{if(!document.hidden) pollCloudState();});
   }
-  $("homeBtn").addEventListener("click",()=>switchScreen("home"));
-  $("manageBtn").addEventListener("click",()=>switchScreen("manage"));
-
-  // Gesto horizontal: na tela da fila, deslizar da esquerda para a direita volta à tela inicial.
-  let swipeStartX=0, swipeStartY=0, swipeTracking=false;
-  document.addEventListener("touchstart",e=>{
-    if(e.touches.length!==1) return;
-    swipeStartX=e.touches[0].clientX;
-    swipeStartY=e.touches[0].clientY;
-    swipeTracking=true;
-  },{passive:true});
-  document.addEventListener("touchend",e=>{
-    if(!swipeTracking || e.changedTouches.length!==1) return;
-    swipeTracking=false;
-    const dx=e.changedTouches[0].clientX-swipeStartX;
-    const dy=e.changedTouches[0].clientY-swipeStartY;
-    if(Math.abs(dx)<=75 || Math.abs(dx)<=Math.abs(dy)*1.35) return;
-    if($("manageScreen").classList.contains("active") && dx>75){
-      switchScreen("home");
-    }else if($("homeScreen").classList.contains("active") && dx<-75){
-      switchScreen("manage");
-    }
-  },{passive:true});
-  document.addEventListener("touchcancel",()=>{swipeTracking=false;},{passive:true});
   $("addBtn").addEventListener("click",addTask);
   $("newTask").addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
   $("cancelComplete").addEventListener("click",closeModal);
