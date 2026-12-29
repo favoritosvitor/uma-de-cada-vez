@@ -261,7 +261,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
   const SYNC_CONFIG_KEY = "uma-de-cada-vez-supabase-config-v1";
   const SYNC_SESSION_KEY = "uma-de-cada-vez-supabase-session-v1";
   const $ = id => document.getElementById(id);
-  const fresh = () => ({active:null, queue:[], done:[], deleted:[]});
+  const fresh = () => ({active:null, queue:[], done:[], deleted:[], ledger:[]});
   let state = load();
   let toastTimer;
   let syncTimer = null;
@@ -282,8 +282,37 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       if(!raw) return fresh();
       const parsed = JSON.parse(raw);
       if(!parsed || !Array.isArray(parsed.queue) || !Array.isArray(parsed.done)) return fresh();
-      return {active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[]};
+      const loaded={active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[], ledger:Array.isArray(parsed.ledger)?parsed.ledger:[]};
+      ensureLedger(loaded);
+      return loaded;
     }catch(e){ return fresh(); }
+  }
+  function ensureLedger(data){
+    data.ledger=Array.isArray(data.ledger)?data.ledger.slice():[];
+    const known=new Set(data.ledger);
+    const missing=[data.active,...(data.queue||[]),...(data.done||[])]
+      .filter(t=>t&&t.id&&!known.has(t.id))
+      .sort((a,b)=>(Date.parse(a.createdAt||"")||0)-(Date.parse(b.createdAt||"")||0)||String(a.id).localeCompare(String(b.id)));
+    missing.forEach(t=>{data.ledger.push(t.id);known.add(t.id);});
+    return data;
+  }
+  function taskOrder(taskId){
+    const index=state.ledger.indexOf(taskId);
+    return index<0?Number.MAX_SAFE_INTEGER:index;
+  }
+  function fulfilledIds(data){
+    return new Set([...(data.done||[]).map(t=>t.id),...(data.deleted||[])]);
+  }
+  function currentBlockIds(data){
+    ensureLedger(data);
+    const fulfilled=fulfilledIds(data);
+    const firstPending=data.ledger.findIndex(taskId=>!fulfilled.has(taskId));
+    if(firstPending<0) return new Set();
+    const start=Math.floor(firstPending/5)*5;
+    return new Set(data.ledger.slice(start,start+5));
+  }
+  function sortPending(data){
+    data.queue.sort((a,b)=>data.ledger.indexOf(a.id)-data.ledger.indexOf(b.id));
   }
   function save(){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -336,25 +365,26 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
   }
   function sameState(a,b){ return JSON.stringify(a)===JSON.stringify(b); }
   function mergeStates(local, remote){
+    ensureLedger(local); ensureLedger(remote);
+    const ledger=[...new Set([...(local.ledger||[]),...(remote.ledger||[])])];
     const deleted=new Set([...(local.deleted||[]),...(remote.deleted||[])]);
     const doneMap=new Map();
     [...(local.done||[]),...(remote.done||[])].forEach(task=>{
-      if(task && task.id && !deleted.has(task.id)) doneMap.set(task.id,task);
+      if(task&&task.id&&!deleted.has(task.id)) doneMap.set(task.id,task);
     });
     const done=[...doneMap.values()].sort((a,b)=>String(b.completedAt||"").localeCompare(String(a.completedAt||"")));
     const doneIds=new Set(doneMap.keys());
     const tasks=new Map();
-    const add=task=>{
-      if(!task || !task.id || doneIds.has(task.id) || deleted.has(task.id) || tasks.has(task.id)) return;
-      tasks.set(task.id,task);
-    };
-    [local.active,...(local.queue||[]),remote.active,...(remote.queue||[])].forEach(add);
-    const ordered=[...tasks.values()].sort((a,b)=>{
-      const dateA=Date.parse(a.createdAt||"")||0;
-      const dateB=Date.parse(b.createdAt||"")||0;
-      return dateA-dateB || String(a.id).localeCompare(String(b.id));
+    [local.active,...(local.queue||[]),remote.active,...(remote.queue||[])].forEach(task=>{
+      if(task&&task.id&&!doneIds.has(task.id)&&!deleted.has(task.id)&&!tasks.has(task.id)) tasks.set(task.id,task);
     });
-    return {active:ordered.shift()||null,queue:ordered,done,deleted:[...deleted]};
+    const ordered=[...tasks.values()].sort((a,b)=>ledger.indexOf(a.id)-ledger.indexOf(b.id));
+    const preferred=local.active&&tasks.has(local.active.id)?local.active:(remote.active&&tasks.has(remote.active.id)?remote.active:null);
+    const active=preferred||null;
+    const queue=ordered.filter(task=>!active||task.id!==active.id);
+    const merged={active,queue,done,deleted:[...deleted],ledger};
+    promoteNextFor(merged);
+    return merged;
   }
   function applyMergedState(merged,message){
     suppressSync=true;
@@ -557,13 +587,33 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     render();
     window.scrollTo({top:0,behavior:"smooth"});
   }
-  function promoteNext(){
-    if(!state.active && state.queue.length) state.active=state.queue.shift();
+  function promoteNextFor(data){
+    ensureLedger(data);
+    const allowed=currentBlockIds(data);
+    const pending=[...(data.active?[data.active]:[]),...(data.queue||[])].filter(task=>allowed.has(task.id));
+    const current=data.active&&allowed.has(data.active.id)?data.active:null;
+    const ordered=pending.sort((a,b)=>data.ledger.indexOf(a.id)-data.ledger.indexOf(b.id));
+    data.active=current||ordered[0]||null;
+    data.queue=[...(data.active?pending.filter(task=>task.id!==data.active.id):pending),...(data.queue||[]).filter(task=>!allowed.has(task.id))]
+      .filter((task,index,arr)=>arr.findIndex(other=>other.id===task.id)===index)
+      .sort((a,b)=>data.ledger.indexOf(a.id)-data.ledger.indexOf(b.id));
+  }
+  function promoteNext(){ promoteNextFor(state); }
+  function selectTask(taskId){
+    const allowed=currentBlockIds(state);
+    const task=state.queue.find(item=>item.id===taskId);
+    if(!task||!allowed.has(taskId)){showToast("Essa tarefa ainda está bloqueada pelo bloco atual.");return;}
+    state.queue=state.queue.filter(item=>item.id!==taskId);
+    if(state.active) state.queue.push(state.active);
+    state.active=task;
+    sortPending(state); save(); render();
+    showToast("Tarefa atual trocada.");
   }
   function addTask(){
     const title=$("newTask").value.trim();
     if(!title){ $("newTask").focus(); showToast("Escreva o nome da tarefa primeiro."); return; }
-    state.queue.push({id:id(),title,note:$("newNote").value.trim(),createdAt:new Date().toISOString()});
+    const newTask={id:id(),title,note:$("newNote").value.trim(),createdAt:new Date().toISOString()};
+    state.ledger.push(newTask.id); state.queue.push(newTask); sortPending(state);
     promoteNext(); save(); $("newTask").value=""; $("newNote").value="";
     render(); showToast(state.active && state.queue.length===0 ? "Tarefa adicionada." : "Tarefa adicionada ao fim da fila.");
     $("newTask").focus();
@@ -689,6 +739,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           </button>
           <div class="hint" style="margin-top:12px">Toque no círculo quando terminar</div>
+          <div class="hint" style="margin-top:8px">Você pode trocar pela tarefa liberada na fila.</div>
         </div>`;
       $("completeBtn").addEventListener("click",requestComplete);
     }else{
@@ -708,24 +759,33 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
   }
   function renderQueue(){
     $("queueCount").textContent=state.queue.length;
-    $("pendingLabel").textContent=`${state.queue.length} na fila`;
+    const available=currentBlockIds(state);
+    const availableCount=state.queue.filter(t=>available.has(t.id)).length+(state.active&&available.has(state.active.id)?1:0);
+    $("pendingLabel").textContent=`${availableCount} liberadas · ${state.queue.length+ (state.active?1:0)} pendentes`;
     $("doneLabel").textContent=String(state.done.length);
     const list=$("queueList");
     if(!state.queue.length){
       list.innerHTML='<div class="empty"><strong>A fila está vazia</strong>Adicione tarefas acima. Elas entrarão depois da tarefa atual.</div>';
     }else{
-      const queueRows=state.queue.map((t,i)=>`
+      const allowed=currentBlockIds(state);
+      const queueRows=state.queue.map((t)=>{
+        const order=state.ledger.indexOf(t.id)+1;
+        const canRun=allowed.has(t.id);
+        return `
         <div class="queue-item">
-          <div class="position">${i+1}</div>
-          <div><div class="item-title">${escapeHtml(t.title)}</div>${t.note?`<div class="item-note">${escapeHtml(t.note)}</div>`:""}</div>
+          <div class="position">${order>0?order:"·"}</div>
+          <div><div class="item-title">${escapeHtml(t.title)}</div>${t.note?`<div class="item-note">${escapeHtml(t.note)}</div>`:""}${canRun?"":'<div class="item-note">Bloqueada até concluir ou remover o bloco anterior</div>'}</div>
           <div class="item-actions">
+            ${canRun?`<button class="mini" data-run="${escapeHtml(t.id)}" aria-label="Executar esta tarefa" title="Executar">▶</button>`:'<span class="muted" aria-label="Bloqueada">🔒</span>'}
             <button class="mini" data-edit="${escapeHtml(t.id)}" aria-label="Editar tarefa" title="Editar">✎</button>
             <button class="mini" data-remove="${escapeHtml(t.id)}" aria-label="Remover tarefa" title="Remover">×</button>
           </div>
-        </div>`);
+        </div>`;
+      });
       const firstThree=queueRows.slice(0,3).join("");
       const remaining=queueRows.slice(3).join("");
       list.innerHTML=firstThree+(remaining?`<details class="queue-more"><summary>Mostrar mais ${state.queue.length-3} tarefa${state.queue.length-3===1?"":"s"}</summary><div class="queue-more-list">${remaining}</div></details>`:"");
+      list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
       list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
       list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
     }
