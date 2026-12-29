@@ -1,4 +1,4 @@
-const CACHE = "uma-de-cada-vez-v14";
+const CACHE = "uma-de-cada-vez-v15";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
