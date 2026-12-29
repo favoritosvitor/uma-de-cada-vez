@@ -172,7 +172,6 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
 <section id="homeScreen" class="screen active">
   <div id="currentArea"></div>
   <div class="bottom-row">
-    <span id="progressLabel">Nenhuma tarefa concluída</span>
     <span id="progressCount">0 concluídas</span>
   </div>
   <div class="progress"><span id="progressBar"></span></div>
@@ -753,7 +752,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       $("emptyAddBtn").addEventListener("click",()=>{switchScreen("manage");$("newTask").focus();});
     }
     const done=state.done.length;
-    $("progressLabel").textContent=done ? `${done} tarefa${done===1?"":"s"} concluída${done===1?"":"s"}` : "Nenhuma tarefa concluída";
+
     $("progressCount").textContent=`${done} concluídas`;
     const total=done+state.queue.length+(state.active?1:0);
     $("progressBar").style.width=total?`${Math.round(done/total*100)}%`:"0%";
