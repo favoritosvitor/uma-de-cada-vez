@@ -784,9 +784,11 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
           </div>
         </div>`;
       });
-      const firstFive=queueRows.slice(0,5).join("");
-      const remaining=queueRows.slice(5).join("");
-      list.innerHTML=firstFive+(remaining?`<details class="queue-more"><summary>Mostrar mais ${state.queue.length-5} tarefa${state.queue.length-5===1?"":"s"}</summary><div class="queue-more-list">${remaining}</div></details>`:"");
+      const availableRows=queueRows.filter((row,index)=>allowed.has(state.queue[index].id));
+      const blockedRows=queueRows.filter((row,index)=>!allowed.has(state.queue[index].id));
+      const visible=availableRows.join("");
+      const collapsed=blockedRows.join("");
+      list.innerHTML=visible+(collapsed?`<details class="queue-more"><summary>Mostrar ${blockedRows.length} tarefa${blockedRows.length===1?" bloqueada":"s bloqueadas"}</summary><div class="queue-more-list">${collapsed}</div></details>`:"");
       list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
       list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
       list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
