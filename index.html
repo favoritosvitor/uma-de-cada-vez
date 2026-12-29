@@ -762,7 +762,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     $("queueCount").textContent=state.queue.length;
     const available=currentBlockIds(state);
     const availableCount=state.queue.filter(t=>available.has(t.id)).length+(state.active&&available.has(state.active.id)?1:0);
-    $("pendingLabel").textContent=`${availableCount} liberadas\n${state.queue.length+ (state.active?1:0)} pendentes`;
+
     $("doneLabel").textContent=String(state.done.length);
     const list=$("queueList");
     if(!state.queue.length){
