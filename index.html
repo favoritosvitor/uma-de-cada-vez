@@ -213,6 +213,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       <button class="secondary" id="syncClose" type="button">Fechar</button>
       <button class="secondary" id="syncSignup" type="button">Criar conta</button>
       <button class="primary" id="syncLogin" type="button">Entrar e sincronizar</button>
+      <button class="secondary" id="syncGoogle" type="button">Vincular / entrar com Google</button>
     </div>
     <button class="danger-btn" id="syncLogout" type="button" style="width:100%;margin-top:10px;display:none">Desconectar este dispositivo</button>
     <p class="muted" style="margin-top:14px;font-size:11px">Use somente a chave pública publishable/anon do Supabase. Nunca use a chave secret/service_role. A senha não é armazenada pelo aplicativo.</p>
@@ -233,6 +234,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
   "use strict";
@@ -402,6 +404,70 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     }catch(e){ setSyncStatus("Sincronização pausada: "+e.message); }
   }
   function setSyncStatus(message){ const el=$("syncStatus"); if(el) el.textContent=message; }
+  let oauthClient = null;
+  function getOAuthClient(){
+    if(!window.supabase?.createClient) throw new Error("Não foi possível carregar o módulo de autenticação Google. Verifique sua conexão.");
+    if(!syncConfig?.url || !syncConfig?.anonKey) throw new Error("Configure primeiro a URL e a chave pública do Supabase.");
+    if(!oauthClient){
+      oauthClient=window.supabase.createClient(syncConfig.url,syncConfig.anonKey,{
+        auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"uma-de-cada-vez-google-auth"}
+      });
+    }
+    return oauthClient;
+  }
+  async function handleGoogleCallback(){
+    const params=new URLSearchParams(window.location.search);
+    if(!params.has("code")) return;
+    try{
+      const client=getOAuthClient();
+      setSyncStatus("Finalizando autenticação Google...");
+      const {data,error}=await client.auth.exchangeCodeForSession(params.get("code"));
+      if(error) throw error;
+      if(!data.session) throw new Error("O Google não retornou uma sessão válida.");
+      syncSession=data.session;saveSession();
+      await initializeCloudSync();
+      $("syncLogout").style.display="block";
+      window.history.replaceState({},document.title,window.location.pathname+window.location.hash);
+      setSyncStatus("Google conectado. Sua conta e suas tarefas foram sincronizadas.");
+      if(!pollTimer) pollTimer=setInterval(pollCloudState,8000);
+    }catch(e){
+      setSyncStatus("Não foi possível concluir o acesso Google: "+e.message);
+    }
+  }
+  async function connectGoogle(){
+    try{
+      if(!syncConfig){
+        const url=normalizeBaseUrl($("sbUrl").value);
+        const anonKey=$("sbKey").value.trim();
+        if(!(url.startsWith("https://")&&url.endsWith(".supabase.co"))||!anonKey){
+          setSyncStatus("Preencha primeiro a Project URL e a chave pública do Supabase.");
+          return;
+        }
+        syncConfig={url,anonKey};saveConfig();
+      }
+      const client=getOAuthClient();
+      if(syncSession?.access_token&&syncSession?.refresh_token){
+        const {error:setError}=await client.auth.setSession({
+          access_token:syncSession.access_token,
+          refresh_token:syncSession.refresh_token
+        });
+        if(setError) throw setError;
+        const {data,error}=await client.auth.linkIdentity({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});
+        if(error) throw error;
+        if(!data?.url) throw new Error("O Supabase não retornou o endereço de vinculação.");
+        setSyncStatus("Abrindo Google para vincular à sua conta atual...");
+        window.location.assign(data.url);
+      }else{
+        const {data,error}=await client.auth.signInWithOAuth({
+          provider:"google",
+          options:{redirectTo:window.location.origin+window.location.pathname}
+        });
+        if(error) throw error;
+        if(data?.url) window.location.assign(data.url);
+        else throw new Error("O Supabase não retornou o endereço de acesso.");
+      }
+    }catch(e){setSyncStatus("Não foi possível iniciar o Google: "+e.message);}
+  }
   function openSyncModal(){
     $("syncModal").classList.add("show");
     $("sbUrl").value=syncConfig?.url||"";
@@ -596,6 +662,8 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
   $("syncModal").addEventListener("click",e=>{if(e.target===$("syncModal"))closeSyncModal();});
   $("syncLogin").addEventListener("click",()=>connectSync(false));
   $("syncSignup").addEventListener("click",()=>connectSync(true));
+  $("syncGoogle").addEventListener("click",connectGoogle);
+  handleGoogleCallback();
   $("syncLogout").addEventListener("click",disconnectSync);
   if(syncSession && syncConfig){
     pollTimer=setInterval(pollCloudState,8000);
