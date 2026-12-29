@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Uma de Cada Vez">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Uma de Cada Vez</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1421;--panel:#151f30;--panel2:#1b2940;--line:#2b3a52;--text:#f3f6fb;--muted:#9eacc1;--accent:#8ee3bd;--accent2:#b7f2d6;--danger:#ff8e91;--gold:#f2cb82}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#20344d 0%,var(--bg) 55%);color:var(--text);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #8ee3bd;outline-offset:3px}
+.app{max-width:720px;margin:0 auto;padding:env(safe-area-inset-top) 18px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px;gap:12px}
+.brand{font-weight:750;letter-spacing:.02em;font-size:17px}.brand span{color:var(--accent)}
+.header-actions{display:flex;gap:8px}.icon-btn,.secondary,.primary,.danger-btn{border:1px solid var(--line);border-radius:13px;padding:10px 13px;background:var(--panel);color:var(--text)}
+.icon-btn{font-size:13px}.primary{background:var(--accent);border-color:var(--accent);color:#10251d;font-weight:750;padding:13px 18px}.secondary{background:var(--panel2)}.danger-btn{color:var(--danger);background:transparent;border-color:#69434c}
+.screen{display:none}.screen.active{display:block}.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.12;letter-spacing:-.035em;margin:10px 0 0}
+.sub{color:var(--muted);margin:10px 0 0}
+.task-card{margin:30px 0 18px;background:linear-gradient(145deg,#1b2b40,#131d2c);border:1px solid #31445c;border-radius:26px;padding:clamp(24px,7vw,42px) 22px;text-align:center;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 20px 55px #0003}
+.task-number{font-size:12px;letter-spacing:.16em;color:var(--muted);font-weight:750}
+.task-title{font-size:clamp(26px,7vw,38px);line-height:1.18;font-weight:750;max-width:540px;margin:18px auto 12px;overflow-wrap:anywhere}
+.task-note{color:var(--muted);max-width:480px;white-space:pre-wrap}
+.complete-circle{width:82px;height:82px;border-radius:50%;border:2px solid var(--accent);background:#8ee3bd12;color:var(--accent);display:grid;place-items:center;margin-top:30px;transition:.18s}
+.complete-circle:hover{background:#8ee3bd25;transform:scale(1.04)}.complete-circle svg{width:34px;height:34px}
+.hint{text-align:center;color:var(--muted);font-size:13px}
+.bottom-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;color:var(--muted);font-size:13px}
+.progress{height:5px;border-radius:9px;background:#26364b;overflow:hidden;margin-top:9px}.progress>span{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.page-head{margin:14px 0 22px}.page-head h1{font-size:32px}
+.add-box,.list-card,.empty,.history-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.add-box label{display:block;color:var(--muted);font-size:13px;margin:0 0 8px}
+input[type=text],textarea{width:100%;background:#0e1725;color:var(--text);border:1px solid #35465e;border-radius:12px;padding:13px 14px}
+textarea{resize:vertical;min-height:72px}.add-grid{display:grid;grid-template-columns:1fr auto;gap:9px}.add-extra{margin-top:10px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 0 8px}.section-title h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:13px}
+.queue-item{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.queue-item:last-child{border-bottom:0}.position{width:30px;height:30px;border-radius:10px;background:#24344a;color:var(--accent2);display:grid;place-items:center;font-size:13px;font-weight:750}
+.item-title{font-weight:650;overflow-wrap:anywhere}.item-note{color:var(--muted);font-size:12px;margin-top:3px;white-space:pre-wrap}
+.item-actions{display:flex;gap:5px}.mini{border:1px solid var(--line);background:#202e42;color:var(--text);border-radius:9px;padding:7px 9px;font-size:13px}.mini:disabled{opacity:.3;cursor:default}
+.empty{text-align:center;padding:28px 18px;color:var(--muted)}.empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:7px}
+.status-pill{display:inline-flex;border:1px solid #3b6657;color:var(--accent);border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700}
+.list-footer{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.history-row{padding:12px 0;border-bottom:1px solid var(--line)}.history-row:last-child{border:0}.history-row strong{display:block}.history-row small{color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:#050912cc;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal-backdrop.show{display:flex}
+.modal{width:min(100%,440px);background:#182538;border:1px solid #3b4c64;border-radius:23px;padding:24px;box-shadow:0 25px 80px #0009}
+.modal h2{margin:0 0 9px;font-size:24px}.modal p{color:var(--muted);margin:0 0 20px}.modal-task{font-weight:750;color:var(--text);font-size:18px;margin:12px 0 22px;overflow-wrap:anywhere}
+.modal-actions{display:flex;gap:9px}.modal-actions button{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e6f8ef;color:#123326;padding:11px 16px;border-radius:99px;font-size:13px;font-weight:700;transition:.2s;z-index:20;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
+@media(max-width:430px){.app{padding-left:14px;padding-right:14px}.header-actions .icon-btn{padding:9px}.queue-item{grid-template-columns:32px 1fr auto;gap:7px}.mini{padding:7px}.task-card{min-height:310px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">UMA <span>DE CADA VEZ</span></div>
+  <div class="header-actions">
+    <button class="icon-btn" id="homeBtn" type="button">Tarefa atual</button>
+    <button class="icon-btn" id="manageBtn" type="button">Fila <span id="queueCount">0</span></button>
+  </div>
+</header>
+
+<main>
+<section id="homeScreen" class="screen active">
+  <div class="eyebrow">Seu único próximo passo</div>
+  <h1>Faça uma coisa.<br>Depois, a próxima.</h1>
+  <p class="sub">A tarefa seguinte só é liberada quando você confirma a conclusão da atual.</p>
+  <div id="currentArea"></div>
+  <div class="bottom-row">
+    <span id="progressLabel">Nenhuma tarefa concluída</span>
+    <span id="progressCount">0 concluídas</span>
+  </div>
+  <div class="progress"><span id="progressBar"></span></div>
+</section>
+
+<section id="manageScreen" class="screen">
+  <div class="page-head">
+    <div class="eyebrow">Bastidores da execução</div>
+    <h1>Fila de tarefas</h1>
+    <p class="sub">Adicione e reorganize o que vem depois. A tarefa atual não pode ser trocada por aqui.</p>
+  </div>
+  <div class="add-box">
+    <label for="newTask">Adicionar tarefa à fila</label>
+    <div class="add-grid">
+      <input id="newTask" type="text" maxlength="180" placeholder="Ex.: revisar ECG">
+      <button class="primary" id="addBtn" type="button">Adicionar</button>
+    </div>
+    <div class="add-extra">
+      <label for="newNote">Observação (opcional)</label>
+      <textarea id="newNote" maxlength="500" placeholder="Detalhes ou lembretes para quando esta tarefa chegar..."></textarea>
+    </div>
+  </div>
+  <div class="section-title"><h2>Próximas tarefas</h2><span class="muted" id="pendingLabel">0 na fila</span></div>
+  <div class="list-card" id="queueList"></div>
+  <div class="section-title"><h2>Em andamento</h2><span class="status-pill">Não pode ser pulada</span></div>
+  <div class="list-card" id="activeSummary"></div>
+  <div class="section-title"><h2>Concluídas</h2><span class="muted" id="doneLabel">0</span></div>
+  <div class="list-card" id="historyList"></div>
+  <div class="list-footer">
+    <button class="secondary" id="exportBtn" type="button">Exportar backup</button>
+    <button class="secondary" id="importBtn" type="button">Importar backup</button>
+    <button class="danger-btn" id="clearDoneBtn" type="button">Limpar histórico</button>
+    <input id="importFile" type="file" accept="application/json,.json" hidden>
+  </div>
+  <p class="muted">A ordem pode ser alterada apenas entre tarefas ainda não iniciadas. Use as setas para mover cada item.</p>
+</section>
+</main>
+<footer>Seus dados ficam salvos neste dispositivo e neste navegador.</footer>
+</div>
+
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="eyebrow">Confirmação de conclusão</div>
+    <h2 id="modalTitle">Tarefa realizada?</h2>
+    <p>Ao confirmar, esta tarefa será registrada como concluída e a próxima da fila será liberada.</p>
+    <div class="modal-task" id="modalTaskName"></div>
+    <div class="modal-actions">
+      <button class="secondary" id="cancelComplete" type="button">Ainda não</button>
+      <button class="primary" id="confirmComplete" type="button">Sim, concluí</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const STORAGE_KEY = "uma-de-cada-vez-v1";
+  const $ = id => document.getElementById(id);
+  const fresh = () => ({active:null, queue:[], done:[]});
+  let state = load();
+  let toastTimer;
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return fresh();
+      const parsed = JSON.parse(raw);
+      if(!parsed || !Array.isArray(parsed.queue) || !Array.isArray(parsed.done)) return fresh();
+      return {active: parsed.active || null, queue: parsed.queue, done: parsed.done};
+    }catch(e){ return fresh(); }
+  }
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch(e){ showToast("Não foi possível salvar. Verifique o espaço disponível no navegador."); }
+  }
+  function id(){ return (Date.now().toString(36) + Math.random().toString(36).slice(2,8)); }
+  function escapeHtml(value){
+    return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function showToast(message){
+    const el=$("toast"); el.textContent=message; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2300);
+  }
+  function switchScreen(name){
+    $("homeScreen").classList.toggle("active",name==="home");
+    $("manageScreen").classList.toggle("active",name==="manage");
+    $("homeBtn").setAttribute("aria-pressed",String(name==="home"));
+    $("manageBtn").setAttribute("aria-pressed",String(name==="manage"));
+    render();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function promoteNext(){
+    if(!state.active && state.queue.length) state.active=state.queue.shift();
+  }
+  function addTask(){
+    const title=$("newTask").value.trim();
+    if(!title){ $("newTask").focus(); showToast("Escreva o nome da tarefa primeiro."); return; }
+    state.queue.push({id:id(),title,note:$("newNote").value.trim(),createdAt:new Date().toISOString()});
+    promoteNext(); save(); $("newTask").value=""; $("newNote").value="";
+    render(); showToast(state.active && state.queue.length===0 ? "Tarefa adicionada." : "Tarefa adicionada ao fim da fila.");
+    $("newTask").focus();
+  }
+  function requestComplete(){
+    if(!state.active) return;
+    $("modalTaskName").textContent=state.active.title;
+    $("confirmModal").classList.add("show");
+    $("cancelComplete").focus();
+  }
+  function closeModal(){ $("confirmModal").classList.remove("show"); }
+  function completeCurrent(){
+    if(!state.active) return;
+    const completed={...state.active,completedAt:new Date().toISOString()};
+    state.done.unshift(completed); state.active=null; promoteNext();
+    save(); closeModal(); render();
+    if(state.active) showToast("Registrada! A próxima tarefa foi liberada.");
+    else showToast("Registrada! Sua fila está vazia.");
+  }
+  function moveTask(index,delta){
+    const next=index+delta;
+    if(next<0 || next>=state.queue.length) return;
+    [state.queue[index],state.queue[next]]=[state.queue[next],state.queue[index]];
+    save(); render();
+  }
+  function removeTask(taskId){
+    const task=state.queue.find(t=>t.id===taskId);
+    if(!task || !confirm(`Remover "${task.title}" da fila?`)) return;
+    state.queue=state.queue.filter(t=>t.id!==taskId); save(); render(); showToast("Tarefa removida da fila.");
+  }
+  function editTask(taskId){
+    const task=state.queue.find(t=>t.id===taskId); if(!task) return;
+    const title=prompt("Editar tarefa:",task.title); if(title===null) return;
+    if(!title.trim()){showToast("O título não pode ficar vazio.");return;}
+    const note=prompt("Observação (opcional):",task.note||""); if(note===null) return;
+    task.title=title.trim();task.note=note.trim();save();render();showToast("Tarefa atualizada.");
+  }
+  function formatDate(iso){
+    if(!iso) return "";
+    const d=new Date(iso); if(Number.isNaN(d.getTime())) return "";
+    return d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+  }
+  function renderHome(){
+    const area=$("currentArea");
+    if(state.active){
+      area.innerHTML=`
+        <div class="task-card">
+          <div class="task-number">TAREFA ATUAL</div>
+          <div class="task-title">${escapeHtml(state.active.title)}</div>
+          ${state.active.note?`<div class="task-note">${escapeHtml(state.active.note)}</div>`:""}
+          <button class="complete-circle" id="completeBtn" type="button" aria-label="Marcar tarefa como concluída" title="Marcar como concluída">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+          <div class="hint" style="margin-top:12px">Toque no círculo quando terminar</div>
+        </div>`;
+      $("completeBtn").addEventListener("click",requestComplete);
+    }else{
+      area.innerHTML=`
+        <div class="task-card">
+          <div class="task-number">NENHUMA TAREFA ATIVA</div>
+          <div class="task-title">${state.done.length?"Fila concluída por enquanto.":"Sua tela está livre."}</div>
+          <div class="task-note">${state.done.length?"Você concluiu tudo o que estava na fila. Adicione novas tarefas quando quiser.":"Adicione sua primeira tarefa para começar a sequência."}</div>
+          <button class="primary" id="emptyAddBtn" style="margin-top:28px" type="button">Adicionar tarefa</button>
+        </div>`;
+      $("emptyAddBtn").addEventListener("click",()=>{switchScreen("manage");$("newTask").focus();});
+    }
+    const done=state.done.length;
+    $("progressLabel").textContent=done ? `${done} tarefa${done===1?"":"s"} concluída${done===1?"":"s"}` : "Nenhuma tarefa concluída";
+    $("progressCount").textContent=`${done} concluídas`;
+    const total=done+state.queue.length+(state.active?1:0);
+    $("progressBar").style.width=total?`${Math.round(done/total*100)}%`:"0%";
+  }
+  function renderQueue(){
+    $("queueCount").textContent=state.queue.length;
+    $("pendingLabel").textContent=`${state.queue.length} na fila`;
+    $("doneLabel").textContent=String(state.done.length);
+    const list=$("queueList");
+    if(!state.queue.length){
+      list.innerHTML='<div class="empty"><strong>A fila está vazia</strong>Adicione tarefas acima. Elas entrarão depois da tarefa atual.</div>';
+    }else{
+      list.innerHTML=state.queue.map((t,i)=>`
+        <div class="queue-item">
+          <div class="position">${i+1}</div>
+          <div><div class="item-title">${escapeHtml(t.title)}</div>${t.note?`<div class="item-note">${escapeHtml(t.note)}</div>`:""}</div>
+          <div class="item-actions">
+            <button class="mini" data-move="-1" data-id="${escapeHtml(t.id)}" aria-label="Mover para cima" title="Mover para cima" ${i===0?"disabled":""}>↑</button>
+            <button class="mini" data-move="1" data-id="${escapeHtml(t.id)}" aria-label="Mover para baixo" title="Mover para baixo" ${i===state.queue.length-1?"disabled":""}>↓</button>
+            <button class="mini" data-edit="${escapeHtml(t.id)}" aria-label="Editar tarefa" title="Editar">✎</button>
+            <button class="mini" data-remove="${escapeHtml(t.id)}" aria-label="Remover tarefa" title="Remover">×</button>
+          </div>
+        </div>`).join("");
+      list.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>{
+        const i=state.queue.findIndex(t=>t.id===b.dataset.id);moveTask(i,Number(b.dataset.move));
+      }));
+      list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
+      list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
+    }
+    $("activeSummary").innerHTML=state.active
+      ? `<div class="item-title">${escapeHtml(state.active.title)}</div><div class="item-note">Esta tarefa está bloqueando a sequência. Ela só sai daqui após a confirmação na tela principal.</div>`
+      : '<div class="muted">Nenhuma tarefa em andamento.</div>';
+    $("historyList").innerHTML=state.done.length
+      ? state.done.slice(0,30).map(t=>`<div class="history-row"><strong>✓ ${escapeHtml(t.title)}</strong><small>Concluída em ${escapeHtml(formatDate(t.completedAt))}</small></div>`).join("") + (state.done.length>30?`<div class="muted">Mostrando as 30 mais recentes de ${state.done.length} concluídas.</div>`:"")
+      : '<div class="muted">As tarefas concluídas aparecerão aqui.</div>';
+  }
+  function render(){promoteNext();save();renderHome();renderQueue();}
+  function exportBackup(){
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");
+    a.href=url;a.download="uma-de-cada-vez-backup.json";a.click();URL.revokeObjectURL(url);
+    showToast("Backup exportado.");
+  }
+  function importBackup(file){
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const data=JSON.parse(reader.result);
+        if(!data || !Array.isArray(data.queue) || !Array.isArray(data.done) || (data.active!==null && typeof data.active!=="object")) throw new Error();
+        if(!confirm("Importar este backup substituirá a fila e o histórico atuais. Continuar?")) return;
+        state={active:data.active||null,queue:data.queue,done:data.done};save();render();showToast("Backup importado.");
+      }catch(e){showToast("Arquivo inválido ou incompatível.");}
+      $("importFile").value="";
+    };
+    reader.readAsText(file);
+  }
+  $("homeBtn").addEventListener("click",()=>switchScreen("home"));
+  $("manageBtn").addEventListener("click",()=>switchScreen("manage"));
+  $("addBtn").addEventListener("click",addTask);
+  $("newTask").addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
+  $("cancelComplete").addEventListener("click",closeModal);
+  $("confirmComplete").addEventListener("click",completeCurrent);
+  $("confirmModal").addEventListener("click",e=>{if(e.target===$("confirmModal"))closeModal();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+  $("exportBtn").addEventListener("click",exportBackup);
+  $("importBtn").addEventListener("click",()=>$("importFile").click());
+  $("importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup(e.target.files[0]);});
+  $("clearDoneBtn").addEventListener("click",()=>{
+    if(!state.done.length){showToast("O histórico já está vazio.");return;}
+    if(confirm("Apagar permanentemente o histórico de tarefas concluídas? A fila atual não será alterada.")){
+      state.done=[];save();render();showToast("Histórico apagado.");
+    }
+  });
+  render();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>

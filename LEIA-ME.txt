@@ -1,0 +1,12 @@
+UMA DE CADA VEZ - ARQUIVOS PARA PUBLICACAO NO GITHUB PAGES
+
+Envie todos estes arquivos para a raiz (root) do repositorio:
+- index.html
+- manifest.webmanifest
+- sw.js
+- icon-180.png
+- icon-192.png
+- icon-512.png
+- icon-512-maskable.png
+
+Depois configure Settings > Pages > Deploy from a branch > main > /(root) > Save.
