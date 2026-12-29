@@ -1,0 +1,23 @@
+UMA DE CADA VEZ - VERSAO CORRIGIDA COM SINCRONIZACAO
+
+O QUE FOI CORRIGIDO
+- A consulta periodica agora volta a funcionar depois do primeiro salvamento.
+- Trocar de tela ou redesenhar a interface nao dispara salvamento nem sobrescreve a nuvem.
+- Um dispositivo sem tarefas locais carrega automaticamente a fila que ja existe na nuvem.
+- Se houver dados diferentes nos dois lados, o aplicativo pede confirmacao antes de substituir.
+- Ao voltar para a aba do aplicativo, ele consulta a nuvem imediatamente.
+- Cache offline atualizado e caminhos dos icones corrigidos.
+
+PUBLICACAO
+1) Faca backup/exportacao da fila atual antes de substituir os arquivos.
+2) Extraia este ZIP.
+3) Envie TODOS os arquivos e imagens da pasta para a raiz do repositorio GitHub, substituindo os arquivos de mesmo nome.
+4) Aguarde a publicacao do GitHub Pages.
+5) Em cada aparelho, feche o aplicativo/aba e abra novamente o endereco publicado. Se o aparelho continuar exibindo a versao antiga, feche e reabra o navegador ou remova e adicione novamente o atalho do app.
+6) No iPhone, abra Sincronizar e entre com o mesmo projeto Supabase, chave publica, e-mail e senha usados no PC. Se o iPhone estiver sem dados locais, a fila da nuvem sera carregada automaticamente.
+
+IMPORTANTE
+- Nao execute novamente o SQL se a tabela ja existe e esta funcionando.
+- Nao compartilhe senha, token de sessao nem chave secret/service_role.
+- A chave publishable/anon pode ficar no navegador.
+- O ZIP preserva o SQL e os arquivos originais do projeto.

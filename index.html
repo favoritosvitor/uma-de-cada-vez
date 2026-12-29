@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Uma de Cada Vez">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Uma de Cada Vez</title>
 <style>
 :root{color-scheme:dark;--bg:#0d1421;--panel:#151f30;--panel2:#1b2940;--line:#2b3a52;--text:#f3f6fb;--muted:#9eacc1;--accent:#8ee3bd;--accent2:#b7f2d6;--danger:#ff8e91;--gold:#f2cb82}
@@ -226,20 +226,29 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
   function scheduleCloudSave(){
     if(!syncConfig || !syncSession || suppressSync) return;
     clearTimeout(syncTimer);
-    syncTimer=setTimeout(()=>pushCloudState().catch(e=>setSyncStatus("Erro ao sincronizar: "+e.message)),700);
+    syncTimer=setTimeout(()=>{
+      syncTimer=null;
+      pushCloudState().catch(e=>setSyncStatus("Erro ao sincronizar: "+e.message));
+    },700);
   }
   async function pushCloudState(){
-    if(syncBusy || !syncConfig || !syncSession) return;
+    if(!syncConfig || !syncSession) return;
+    if(syncBusy){
+      if(!syncTimer) syncTimer=setTimeout(()=>{syncTimer=null;pushCloudState().catch(e=>setSyncStatus("Erro ao sincronizar: "+e.message));},500);
+      return;
+    }
     syncBusy=true;
     try{
+      const stamp=new Date().toISOString();
+      const snapshot=JSON.parse(JSON.stringify(state));
       const response=await authorizedFetch("/rest/v1/task_states?on_conflict=user_id",{
         method:"POST",
         headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
-        body:JSON.stringify({user_id:syncSession.user.id,data:state,updated_at:new Date().toISOString()})
+        body:JSON.stringify({user_id:syncSession.user.id,data:snapshot,updated_at:stamp})
       });
       if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.message||"Falha ao gravar os dados na nuvem.");}
       setSyncStatus("Sincronizado. Esta conta está conectada neste dispositivo.");
-      lastRemoteUpdatedAt=new Date().toISOString();
+      lastRemoteUpdatedAt=stamp;
     }finally{syncBusy=false;}
   }
   async function fetchCloudState(){
@@ -251,26 +260,43 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
   function validState(data){
     return data && (data.active===null || typeof data.active==="object") && Array.isArray(data.queue) && Array.isArray(data.done);
   }
+  function hasContent(data){
+    return !!(data && (data.active || data.queue?.length || data.done?.length));
+  }
+  function applyCloudState(remote, message){
+    suppressSync=true;
+    state={active:remote.data.active||null,queue:remote.data.queue,done:remote.data.done};
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    suppressSync=false;
+    lastRemoteUpdatedAt=remote.updated_at || null;
+    render();
+    setSyncStatus(message);
+  }
   async function initializeCloudSync(){
     const remote=await fetchCloudState();
-    if(!remote){
-      await pushCloudState();
+    if(!remote){ await pushCloudState(); return; }
+    if(!validState(remote.data)) throw new Error("Os dados encontrados na nuvem estão em formato inválido. Seus dados locais foram preservados.");
+    lastRemoteUpdatedAt=remote.updated_at || null;
+    const localHasData=hasContent(state);
+    const cloudHasData=hasContent(remote.data);
+    if(cloudHasData && !localHasData){
+      applyCloudState(remote,"Fila existente na nuvem carregada neste dispositivo.");
       return;
     }
-    lastRemoteUpdatedAt=remote.updated_at || null;
-    const useCloud=confirm("Já existe uma fila sincronizada nesta conta.\\n\\nOK: carregar a fila da nuvem neste dispositivo.\\nCancelar: manter os dados deste dispositivo e enviá-los para a nuvem.");
-    if(useCloud && validState(remote.data)){
-      suppressSync=true; state=remote.data; localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); suppressSync=false;
-      render();
-      setSyncStatus("Dados da nuvem carregados neste dispositivo.");
-    }else{
-      await pushCloudState();
+    if(localHasData && !cloudHasData){ await pushCloudState(); return; }
+    if(!localHasData && !cloudHasData){
+      applyCloudState(remote,"Conta conectada. A fila está vazia nos dois dispositivos.");
+      return;
     }
+    const useCloud=confirm("Já existem dados neste dispositivo e na nuvem.\n\nOK: substituir os dados locais pelos dados da nuvem.\nCancelar: manter os dados locais e enviá-los para a nuvem.");
+    if(useCloud) applyCloudState(remote,"Dados da nuvem carregados neste dispositivo.");
+    else await pushCloudState();
   }
   async function pollCloudState(){
     if(!syncConfig || !syncSession || syncBusy || syncTimer || document.hidden) return;
     try{
       const remote=await fetchCloudState();
+      if(syncTimer) return; // Houve alteração local enquanto a consulta estava em andamento.
       if(remote && validState(remote.data) && remote.updated_at && (!lastRemoteUpdatedAt || remote.updated_at>lastRemoteUpdatedAt)){
         lastRemoteUpdatedAt=remote.updated_at;
         suppressSync=true; state=remote.data; localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); suppressSync=false;
@@ -450,7 +476,8 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
       ? state.done.slice(0,30).map(t=>`<div class="history-row"><strong>✓ ${escapeHtml(t.title)}</strong><small>Concluída em ${escapeHtml(formatDate(t.completedAt))}</small></div>`).join("") + (state.done.length>30?`<div class="muted">Mostrando as 30 mais recentes de ${state.done.length} concluídas.</div>`:"")
       : '<div class="muted">As tarefas concluídas aparecerão aqui.</div>';
   }
-  function render(){promoteNext();save();renderHome();renderQueue();}
+  // Renderizar ou trocar de tela nunca deve gravar dados nem disparar sincronização.
+  function render(){renderHome();renderQueue();}
   function exportBackup(){
     const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob);const a=document.createElement("a");
@@ -464,7 +491,7 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
         const data=JSON.parse(reader.result);
         if(!data || !Array.isArray(data.queue) || !Array.isArray(data.done) || (data.active!==null && typeof data.active!=="object")) throw new Error();
         if(!confirm("Importar este backup substituirá a fila e o histórico atuais. Continuar?")) return;
-        state={active:data.active||null,queue:data.queue,done:data.done};save();render();showToast("Backup importado.");
+        state={active:data.active||null,queue:data.queue,done:data.done};promoteNext();save();render();showToast("Backup importado.");
       }catch(e){showToast("Arquivo inválido ou incompatível.");}
       $("importFile").value="";
     };
@@ -476,7 +503,12 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
   $("syncLogin").addEventListener("click",()=>connectSync(false));
   $("syncSignup").addEventListener("click",()=>connectSync(true));
   $("syncLogout").addEventListener("click",disconnectSync);
-  if(syncSession && syncConfig){pollTimer=setInterval(pollCloudState,8000);setSyncStatus("Conta conectada neste dispositivo.");}
+  if(syncSession && syncConfig){
+    pollTimer=setInterval(pollCloudState,8000);
+    setSyncStatus("Conta conectada neste dispositivo.");
+    pollCloudState(); // Recupera imediatamente alterações feitas no outro aparelho.
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden) pollCloudState();});
+  }
   $("homeBtn").addEventListener("click",()=>switchScreen("home"));
   $("manageBtn").addEventListener("click",()=>switchScreen("manage"));
   $("addBtn").addEventListener("click",addTask);
