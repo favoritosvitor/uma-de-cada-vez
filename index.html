@@ -130,6 +130,10 @@ footer{color:#536879}
     <input id="importFile" type="file" accept="application/json,.json" hidden>
   </div>
   <p class="muted">A ordem pode ser alterada apenas entre tarefas ainda não iniciadas. Use as setas para mover cada item.</p>
+  <div style="margin-top:34px;padding-top:20px;border-top:1px solid var(--line)">
+    <button class="danger-btn" id="clearAllPendingBtn" type="button" style="width:100%">Apagar tarefa atual e toda a fila</button>
+    <p class="muted" style="font-size:12px;margin:9px 0 0">Apaga a tarefa em andamento e todas as próximas. O histórico de tarefas concluídas será preservado.</p>
+  </div>
 </section>
 </main>
 
@@ -554,6 +558,19 @@ footer{color:#536879}
   $("exportBtn").addEventListener("click",exportBackup);
   $("importBtn").addEventListener("click",()=>$("importFile").click());
   $("importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup(e.target.files[0]);});
+  $("clearAllPendingBtn").addEventListener("click",()=>{
+    const pendingCount=state.queue.length+(state.active?1:0);
+    if(!pendingCount){showToast("Não há tarefas atuais ou na fila para apagar.");return;}
+    const message=`Apagar a tarefa em andamento e todas as ${state.queue.length} tarefa(s) da fila? Essa ação não pode ser desfeita. O histórico de concluídas será preservado.`;
+    if(!confirm(message)) return;
+    state.deleted=Array.isArray(state.deleted)?state.deleted:[];
+    if(state.active && state.active.id) state.deleted.push(state.active.id);
+    state.queue.forEach(task=>{if(task.id) state.deleted.push(task.id);});
+    state.deleted=[...new Set(state.deleted)];
+    state.active=null;
+    state.queue=[];
+    save();render();showToast("Tarefa atual e fila apagadas. Histórico preservado.");
+  });
   $("clearDoneBtn").addEventListener("click",()=>{
     if(!state.done.length){showToast("O histórico já está vazio.");return;}
     if(confirm("Apagar permanentemente o histórico de tarefas concluídas? A fila atual não será alterada.")){
