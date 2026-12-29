@@ -166,7 +166,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
   <div class="page-head">
     <div class="eyebrow">Bastidores da execução</div>
     <h1>Fila de tarefas</h1>
-    <p class="sub">Adicione e reorganize o que vem depois. A tarefa atual não pode ser trocada por aqui.</p>
+    <p class="sub">Adicione tarefas ao final da fila. A ordem de entrada não pode ser alterada.</p>
   </div>
   <div class="add-box">
     <label for="newTask">Adicionar tarefa à fila</label>
@@ -191,7 +191,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     <button class="danger-btn" id="clearDoneBtn" type="button">Limpar histórico</button>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
   </div>
-  <p class="muted">A ordem pode ser alterada apenas entre tarefas ainda não iniciadas. Use as setas para mover cada item.</p>
+  <p class="muted">A ordem é definida no cadastro e não pode ser alterada. Você pode editar ou remover tarefas individualmente, mas as novas sempre entram no final.</p>
   <div style="margin-top:34px;padding-top:20px;border-top:1px solid var(--line)">
     <button class="danger-btn" id="clearAllPendingBtn" type="button" style="width:100%">Apagar tarefa atual, fila e concluídas</button>
     <p class="muted" style="font-size:12px;margin:9px 0 0">Apaga todas as tarefas, inclusive o histórico de concluídas.</p>
@@ -331,15 +331,16 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     const done=[...doneMap.values()].sort((a,b)=>String(b.completedAt||"").localeCompare(String(a.completedAt||"")));
     const doneIds=new Set(doneMap.keys());
     const tasks=new Map();
-    const ordered=[];
     const add=task=>{
       if(!task || !task.id || doneIds.has(task.id) || deleted.has(task.id) || tasks.has(task.id)) return;
-      tasks.set(task.id,task); ordered.push(task);
+      tasks.set(task.id,task);
     };
-    add(local.active);
-    (local.queue||[]).forEach(add);
-    add(remote.active);
-    (remote.queue||[]).forEach(add);
+    [local.active,...(local.queue||[]),remote.active,...(remote.queue||[])].forEach(add);
+    const ordered=[...tasks.values()].sort((a,b)=>{
+      const dateA=Date.parse(a.createdAt||"")||0;
+      const dateB=Date.parse(b.createdAt||"")||0;
+      return dateA-dateB || String(a.id).localeCompare(String(b.id));
+    });
     return {active:ordered.shift()||null,queue:ordered,done,deleted:[...deleted]};
   }
   function applyMergedState(merged,message){
@@ -569,16 +570,23 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     if(state.active) showToast("Registrada! A próxima tarefa foi liberada.");
     else showToast("Registrada! Sua fila está vazia.");
   }
-  function moveTask(index,delta){
-    const next=index+delta;
-    if(next<0 || next>=state.queue.length) return;
-    [state.queue[index],state.queue[next]]=[state.queue[next],state.queue[index]];
-    save(); render();
-  }
   function removeTask(taskId){
     const task=state.queue.find(t=>t.id===taskId);
-    if(!task || !confirm(`Remover "${task.title}" da fila?`)) return;
-    state.deleted=Array.isArray(state.deleted)?state.deleted:[]; state.deleted.push(taskId); state.queue=state.queue.filter(t=>t.id!==taskId); save(); render(); showToast("Tarefa removida da fila.");
+    if(!task || !confirm(`Remover "${task.title}" da fila? Essa tarefa não poderá ser recuperada pela sincronização.`)) return;
+    state.deleted=Array.isArray(state.deleted)?state.deleted:[];
+    state.deleted=[...new Set([...state.deleted,taskId])];
+    state.queue=state.queue.filter(t=>t.id!==taskId);
+    save(); render(); showToast("Tarefa removida da fila.");
+  }
+  function removeActiveTask(){
+    const task=state.active;
+    if(!task || !confirm(`Remover a tarefa atual "${task.title}"? A próxima tarefa será liberada. Essa ação não poderá ser desfeita pela sincronização.`)) return;
+    state.deleted=Array.isArray(state.deleted)?state.deleted:[];
+    if(task.id) state.deleted=[...new Set([...state.deleted,task.id])];
+    state.active=null;
+    promoteNext();
+    save(); render();
+    showToast(state.active?"Tarefa removida. A próxima foi liberada.":"Tarefa removida. Não há outras tarefas na fila.");
   }
   function editTask(taskId){
     const task=state.queue.find(t=>t.id===taskId); if(!task) return;
@@ -633,21 +641,18 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
           <div class="position">${i+1}</div>
           <div><div class="item-title">${escapeHtml(t.title)}</div>${t.note?`<div class="item-note">${escapeHtml(t.note)}</div>`:""}</div>
           <div class="item-actions">
-            <button class="mini" data-move="-1" data-id="${escapeHtml(t.id)}" aria-label="Mover para cima" title="Mover para cima" ${i===0?"disabled":""}>↑</button>
-            <button class="mini" data-move="1" data-id="${escapeHtml(t.id)}" aria-label="Mover para baixo" title="Mover para baixo" ${i===state.queue.length-1?"disabled":""}>↓</button>
             <button class="mini" data-edit="${escapeHtml(t.id)}" aria-label="Editar tarefa" title="Editar">✎</button>
             <button class="mini" data-remove="${escapeHtml(t.id)}" aria-label="Remover tarefa" title="Remover">×</button>
           </div>
         </div>`).join("");
-      list.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>{
-        const i=state.queue.findIndex(t=>t.id===b.dataset.id);moveTask(i,Number(b.dataset.move));
-      }));
       list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
       list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
     }
     $("activeSummary").innerHTML=state.active
-      ? `<div class="item-title">${escapeHtml(state.active.title)}</div><div class="item-note">Esta tarefa está bloqueando a sequência. Ela só sai daqui após a confirmação na tela principal.</div>`
+      ? `<div class="item-title">${escapeHtml(state.active.title)}</div><div class="item-note">Esta tarefa só pode ser concluída na tela principal ou removida mediante confirmação.</div><div style="margin-top:12px"><button class="danger-btn" id="removeActiveBtn" type="button">Remover tarefa atual</button></div>`
       : '<div class="muted">Nenhuma tarefa em andamento.</div>';
+    const removeActiveBtn=$("removeActiveBtn");
+    if(removeActiveBtn) removeActiveBtn.addEventListener("click",removeActiveTask);
     $("historyList").innerHTML=state.done.length
       ? state.done.slice(0,30).map(t=>`<div class="history-row"><strong>✓ ${escapeHtml(t.title)}</strong><small>Concluída em ${escapeHtml(formatDate(t.completedAt))}</small></div>`).join("") + (state.done.length>30?`<div class="muted">Mostrando as 30 mais recentes de ${state.done.length} concluídas.</div>`:"")
       : '<div class="muted">As tarefas concluídas aparecerão aqui.</div>';
@@ -667,7 +672,9 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
         const data=JSON.parse(reader.result);
         if(!data || !Array.isArray(data.queue) || !Array.isArray(data.done) || (data.active!==null && typeof data.active!=="object")) throw new Error();
         if(!confirm("Importar este backup substituirá a fila e o histórico atuais. Continuar?")) return;
-        state={active:data.active||null,queue:data.queue,done:data.done};promoteNext();save();render();showToast("Backup importado.");
+        const importedDeleted=Array.isArray(data.deleted)?data.deleted:[];
+        state={active:data.active||null,queue:data.queue,done:data.done,deleted:[...new Set([...(state.deleted||[]),...importedDeleted])]};
+        const merged=mergeStates(state,fresh()); state=merged; promoteNext(); save(); render(); showToast("Backup importado.");
       }catch(e){showToast("Arquivo inválido ou incompatível.");}
       $("importFile").value="";
     };
