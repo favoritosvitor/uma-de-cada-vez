@@ -120,6 +120,12 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .header-actions .icon-btn.sync-disconnected{
   background:#BD6D75;color:#FFFFFF;box-shadow:0 5px 16px #963B3B20;
 }
+#manageScreen .task-card{margin:28px 0 18px;min-height:clamp(310px,58vh,470px);background:#fff;border:0;border-radius:30px;padding:38px 25px;box-shadow:0 16px 36px #315b7c24;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#manageScreen .task-title{color:#102F50;font-size:clamp(27px,6.6vw,40px);font-weight:780}
+#manageScreen .task-emoji{font-size:clamp(136px,36vw,192px);line-height:1.15;margin:8px auto 12px;min-height:1.15em}
+#manageScreen .task-note{color:#24445F;font-size:clamp(16px,4vw,20px)}
+#manageScreen .complete-circle{background:#28699D;color:#fff;border:0;width:78px;height:78px}
+#manageScreen .complete-circle:hover{background:#1E5687}
 #homeScreen .task-card{
   margin:28px 0 18px;min-height:clamp(310px,58vh,470px);
   background:#fff;border:0;border-radius:30px;padding:38px 25px;
@@ -178,9 +184,10 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
 </section>
 
 <section id="manageScreen" class="screen">
-  <div class="page-head">
-    <h1>Fila de tarefas</h1>
-  </div>
+  <div id="manageCurrentArea"></div>
+  <div class="section-title"><h2>Próximas tarefas</h2></div>
+  <div class="list-card" id="queueList"></div>
+  <div class="section-title"><h2>Adicionar tarefa</h2></div>
   <div class="add-box">
     <div class="add-grid">
       <input id="newTask" type="text" maxlength="180" placeholder="Ex.: revisar ECG">
@@ -191,8 +198,6 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       <textarea id="newNote" rows="1" maxlength="500" placeholder=""></textarea>
     </div>
   </div>
-  <div class="section-title"><h2>Próximas tarefas</h2></div>
-  <div class="list-card" id="queueList"></div>
   <details class="completed-dropdown" id="completedDropdown">
     <summary><span>Concluídas</span><span class="muted" id="doneLabel">0</span></summary>
     <div class="list-card" id="historyList"></div>
@@ -757,6 +762,24 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     const total=done+state.queue.length+(state.active?1:0);
     $("progressBar").style.width=total?`${Math.round(done/total*100)}%`:"0%";
   }
+  function renderManageCurrent(){
+    const area=$("manageCurrentArea");
+    if(state.active){
+      area.innerHTML=`
+        <div class="task-card">
+          <div class="task-title">${escapeHtml(state.active.title)}</div>
+          <div class="task-emoji" aria-hidden="true">${taskEmoji(state.active)}</div>
+          ${state.active.note?`<div class="task-note">${escapeHtml(state.active.note)}</div>`:""}
+          <button class="complete-circle" id="manageCompleteBtn" type="button" aria-label="Marcar tarefa como concluída" title="Marcar como concluída">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+          <div class="hint" style="margin-top:12px">Toque no círculo quando terminar</div>
+        </div>`;
+      $("manageCompleteBtn").addEventListener("click",requestComplete);
+    }else{
+      area.innerHTML=`<div class="task-card"><div class="task-title">${state.done.length?"Fila concluída por enquanto.":"Sua tela está livre."}</div><div class="task-note">${state.done.length?"Você concluiu tudo o que estava na fila. Adicione novas tarefas quando quiser.":"Adicione sua primeira tarefa para começar a sequência."}</div></div>`;
+    }
+  }
   function renderQueue(){
     $("queueCount").textContent=state.queue.length;
     const available=currentBlockIds(state);
@@ -799,7 +822,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
       : '<div class="muted">As tarefas concluídas aparecerão aqui.</div>';
   }
   // Renderizar ou trocar de tela nunca deve gravar dados nem disparar sincronização.
-  function render(){renderHome();renderQueue();}
+  function render(){renderHome();renderManageCurrent();renderQueue();}
   function exportBackup(){
     const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob);const a=document.createElement("a");
