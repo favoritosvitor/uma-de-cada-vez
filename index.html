@@ -278,6 +278,36 @@ header{padding-top:12px}
   #manageScreen .block-task-title{font-size:12px}
 }
 
+
+/* Ajustes solicitados após a referência visual */
+body{
+  background:linear-gradient(180deg,#4B9DE5 0%,#8FC1E8 34%,#DCEAF4 100%);
+  background-attachment:fixed;color:#102F50;
+}
+html{background:#4B9DE5}
+.brand{transform:translateX(7px)}
+#manageScreen .task-card{
+  background:#fff!important;
+  background-image:none!important;
+}
+#manageScreen .block-task.is-done,
+#manageScreen .block-task.is-done:nth-child(n){
+  background:#E1E5E8!important;
+  border:1.5px solid #BFC8CE!important;
+  color:#65727C!important;
+  box-shadow:none!important;
+}
+#manageScreen .block-task.is-done .block-task-number,
+#manageScreen .block-task.is-done:nth-child(n) .block-task-number{
+  background:#AEB8C0!important;color:#fff!important;
+}
+#manageScreen .block-task.is-done .block-task-title,
+#manageScreen .block-task.is-done .block-task-status,
+#manageScreen .block-task.is-done .block-current-label,
+#manageScreen .block-task.is-done .block-task-note{
+  color:#65727C!important;
+}
+
 </style>
 </head>
 <body>
@@ -1000,7 +1030,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 65)";
+          status.textContent = "Atualizado às " + time + " (v. 66)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
