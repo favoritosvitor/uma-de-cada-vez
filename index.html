@@ -54,7 +54,7 @@ textarea{resize:vertical;min-height:72px}#newNote{min-height:44px;height:44px;re
 .queue-more-list{padding:0 12px}
 .history-row{padding:12px 0;border-bottom:1px solid var(--line)}.history-row:last-child{border:0}.history-row strong{display:block}.history-row small{color:var(--muted)}
 .completed-dropdown{margin:96px 0 14px;background:#fff;border-radius:18px;box-shadow:0 8px 24px #315b7c16;overflow:hidden}
-.completed-dropdown summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;cursor:pointer;list-style:none;font-size:32px;font-weight:700;color:#102F50}
+.completed-dropdown summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;cursor:pointer;list-style:none;font-size:30px;font-weight:700;color:#102F50}
 .completed-dropdown summary::-webkit-details-marker{display:none}
 .completed-dropdown summary::after{content:"⌄";font-size:20px;line-height:1;color:#38566F;transition:transform .18s}
 .completed-dropdown[open] summary::after{transform:rotate(180deg)}
@@ -121,10 +121,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
   background:#BD6D75;color:#FFFFFF;box-shadow:0 5px 16px #963B3B20;
 }
 #manageScreen .manage-section-title{margin-top:72px;margin-bottom:8px}
-#manageScreen .manage-section-title h2{font-size:24px}
-#manageScreen .manage-current-heading{margin-top:36px}
-#manageScreen .manage-current-heading h2{font-size:24px}
-#manageScreen .task-card{margin-top:8px}
+#manageScreen .manage-section-title h2{font-size:22px}
+#manageScreen .manage-current-heading{margin-top:0px;margin-bottom:4px}
+#manageScreen .manage-current-heading h2{font-size:22px}
+#manageScreen .task-card{margin-top:2px}
 #manageScreen .task-card{margin:28px 0 18px;min-height:clamp(310px,58vh,470px);background:#fff;border:0;border-radius:30px;padding:38px 25px;box-shadow:0 16px 36px #315b7c24;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #manageScreen .task-title{color:#102F50;font-size:clamp(27px,6.6vw,40px);font-weight:780}
 #manageScreen .task-emoji{font-size:clamp(136px,36vw,192px);line-height:1.15;margin:8px auto 12px;min-height:1.15em}
@@ -206,7 +206,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     </div>
   </div>
   <details class="completed-dropdown" id="completedDropdown">
-    <summary><span>Concluídas</span><span class="muted" id="doneLabel">0</span></summary>
+    <summary><span>Tarefas concluídas</span><span class="muted" id="doneLabel">0</span></summary>
     <div class="list-card" id="historyList"></div>
   </details>
   <div class="list-footer">
