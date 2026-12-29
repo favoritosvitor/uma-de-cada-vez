@@ -740,8 +740,10 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
           </button>
           <div class="hint" style="margin-top:12px">Toque no círculo quando terminar</div>
           <div class="hint" style="margin-top:8px">Você pode trocar pela tarefa liberada na fila.</div>
+          <button class="secondary" id="switchTaskBtn" type="button" style="margin-top:14px">Trocar tarefa atual</button>
         </div>`;
       $("completeBtn").addEventListener("click",requestComplete);
+      $("switchTaskBtn").addEventListener("click",()=>switchScreen("manage"));
     }else{
       area.innerHTML=`
         <div class="task-card">
