@@ -120,6 +120,11 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .header-actions .icon-btn.sync-disconnected{
   background:#BD6D75;color:#FFFFFF;box-shadow:0 5px 16px #963B3B20;
 }
+#manageScreen .manage-section-title{margin-top:72px;margin-bottom:8px}
+#manageScreen .manage-section-title h2{font-size:28px}
+#manageScreen .manage-current-heading{margin-top:72px}
+#manageScreen .manage-current-heading h2{font-size:28px}
+#manageScreen .task-card{margin-top:8px}
 #manageScreen .task-card{margin:28px 0 18px;min-height:clamp(310px,58vh,470px);background:#fff;border:0;border-radius:30px;padding:38px 25px;box-shadow:0 16px 36px #315b7c24;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #manageScreen .task-title{color:#102F50;font-size:clamp(27px,6.6vw,40px);font-weight:780}
 #manageScreen .task-emoji{font-size:clamp(136px,36vw,192px);line-height:1.15;margin:8px auto 12px;min-height:1.15em}
@@ -184,10 +189,11 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
 </section>
 
 <section id="manageScreen" class="screen">
+  <div class="section-title manage-section-title manage-current-heading"><h2>Próxima tarefa</h2></div>
   <div id="manageCurrentArea"></div>
-  <div class="section-title"><h2>Próximas tarefas</h2></div>
+  <div class="section-title manage-section-title"><h2>Fila</h2></div>
   <div class="list-card" id="queueList"></div>
-  <div class="section-title"><h2>Adicionar tarefa</h2></div>
+  <div class="section-title manage-section-title"><h2>Adicionar tarefa</h2></div>
   <div class="add-box">
     <div class="add-grid">
       <input id="newTask" type="text" maxlength="180" placeholder="Ex.: revisar ECG">
