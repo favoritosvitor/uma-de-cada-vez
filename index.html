@@ -322,6 +322,7 @@ html{background:#4B9DE5}
 #manageScreen .queue-more{margin-top:8px;background:#F3F7FA;border:1px solid #D7E2EB;border-radius:12px;overflow:hidden}
 #manageScreen .queue-more summary{padding:12px 14px;text-align:center;color:#174D7A;font-size:13px;font-weight:650}
 
+#manageScreen .queue-block-more{margin-top:8px}#manageScreen .queue-block-more summary{padding:12px 14px;cursor:pointer;list-style:none;text-align:center;color:#174D7A;font-weight:650;font-size:13px}#manageScreen .queue-block-more summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -904,35 +905,41 @@ html{background:#4B9DE5}
     const deleted=new Set(state.deleted||[]);
     const fulfilled=fulfilledIds(state);
     const firstPending=state.ledger.findIndex(id=>!fulfilled.has(id));
-    const currentStart=firstPending<0?state.ledger.length:Math.floor(firstPending/5)*5;
-    const currentIds=new Set(state.ledger.slice(currentStart,currentStart+5));
-    const rows=state.ledger.filter(id=>!state.done.some(t=>t.id===id)&&!deleted.has(id)&&!(state.active&&state.active.id===id)).map((id)=>{
+    const currentBlock=firstPending<0?Math.floor(Math.max(0,state.ledger.length-1)/5):Math.floor(firstPending/5);
+    const makeRow=(id)=>{
       const task=tasks.get(id);
-      const order=state.ledger.indexOf(id);
-      const unlocked=currentIds.has(id);
+      const index=state.ledger.indexOf(id);
+      const localNumber=(index%5)+1;
       return `
-        <div class="queue-item ${unlocked?"":"queue-item-locked"}">
-          <div class="position">${order+1}</div>
+        <div class="queue-item">
+          <div class="position">${localNumber}</div>
           <div>
             <div class="item-title">${task?escapeHtml(task.title):"Tarefa removida"}</div>
             ${task&&task.note?`<div class="item-note">${escapeHtml(task.note)}</div>`:""}
-            ${unlocked?"":'<div class="item-note">🔒 Aguardando o bloco anterior</div>'}
           </div>
           <div class="item-actions">
-            ${unlocked&&task?`<button class="mini" data-run="${escapeHtml(id)}" aria-label="Executar tarefa" title="Executar">▶</button><button class="mini" data-edit="${escapeHtml(id)}" aria-label="Editar tarefa" title="Editar">✎</button><button class="mini" data-remove="${escapeHtml(id)}" aria-label="Remover tarefa" title="Remover">×</button>`:""}
+            ${task?`<button class="mini" data-run="${escapeHtml(id)}" aria-label="Executar tarefa" title="Executar">▶</button><button class="mini" data-edit="${escapeHtml(id)}" aria-label="Editar tarefa" title="Editar">✎</button><button class="mini" data-remove="${escapeHtml(id)}" aria-label="Remover tarefa" title="Remover">×</button>`:""}
           </div>
         </div>`;
+    };
+    const pendingByBlock=new Map();
+    state.ledger.forEach((id,index)=>{
+      if(state.done.some(t=>t.id===id)||deleted.has(id)||(state.active&&state.active.id===id))return;
+      const block=Math.floor(index/5);
+      if(!pendingByBlock.has(block))pendingByBlock.set(block,[]);
+      pendingByBlock.get(block).push(id);
     });
-    if(!rows.length){
-      list.innerHTML='<div class="empty"><strong>A fila está vazia</strong>Adicione tarefas acima para começar.</div>';
-    }else{
-      const firstThree=rows.slice(0,3).join("");
-      const remaining=rows.slice(3).join("");
-      list.innerHTML=firstThree+(remaining?`<details class="queue-more"><summary>Mostrar mais ${rows.length-3} tarefa${rows.length-3===1?"":"s"}</summary><div class="queue-more-list">${remaining}</div></details>`:"");
-      list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
-      list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
-      list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
-    }
+    const currentRows=(pendingByBlock.get(currentBlock)||[]).map(makeRow).join("");
+    const futureBlocks=[...pendingByBlock.entries()].filter(([block])=>block>currentBlock).sort((a,b)=>a[0]-b[0]);
+    const futureHtml=futureBlocks.map(([block,ids])=>`
+      <details class="queue-more queue-block-more">
+        <summary>Bloco ${block+1} · ${ids.length} tarefa${ids.length===1?"":"s"}</summary>
+        <div class="queue-more-list">${ids.map(makeRow).join("")}</div>
+      </details>`).join("");
+    list.innerHTML=(currentRows||'<div class="empty"><strong>Nenhuma tarefa pendente neste bloco</strong></div>')+futureHtml;
+    list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
+    list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
+    list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
     const removeCurrentBtn=$("removeCurrentBtn");
     if(removeCurrentBtn){removeCurrentBtn.disabled=!state.active;removeCurrentBtn.addEventListener("click",removeActiveTask);}
     $("historyList").innerHTML=state.done.length
@@ -1036,7 +1043,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 67)";
+          status.textContent = "Atualizado às " + time + " (v. 68)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
