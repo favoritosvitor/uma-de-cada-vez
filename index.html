@@ -839,6 +839,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     const reloadForUpdate = () => {
       if (reloading) return;
       reloading = true;
+      try { localStorage.setItem("uma-de-cada-vez-last-installed-v1", String(Date.now())); } catch (_) {}
       let notice = document.getElementById("appUpdateNotice");
       if (!notice) {
         notice = document.createElement("div");
@@ -853,16 +854,17 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     try {
       const registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
       const status = document.getElementById("appCheckStatus");
-      const setCheckStatus = message => { if (status) status.textContent = message; };
-      const checkForUpdate = () => {
-        if (!navigator.onLine) {
-          setCheckStatus("Sem conexão para verificar");
-          return;
+      const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
+      if (status) {
+        if (lastInstalledAt) {
+          const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
+          status.textContent = "Atualizado às " + time;
+        } else {
+          status.textContent = "Aguardando primeira atualização";
         }
-        registration.update().then(() => {
-          const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date());
-          setCheckStatus("Verificado às " + time);
-        }).catch(() => setCheckStatus("Verificação indisponível"));
+      }
+      const checkForUpdate = () => {
+        if (navigator.onLine) registration.update().catch(() => {});
       };
       registration.addEventListener("updatefound", () => {
         const installing = registration.installing;
