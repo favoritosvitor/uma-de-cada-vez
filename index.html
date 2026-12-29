@@ -776,7 +776,7 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
         return `
         <div class="queue-item">
           <div class="position">${blockOrder>0?blockOrder:"·"}</div>
-          <div><div class="item-title">${escapeHtml(t.title)}</div>${t.note?`<div class="item-note">${escapeHtml(t.note)}</div>`:""}${canRun?"":'<div class="item-note">Bloqueada até concluir ou remover o bloco anterior</div>'}</div>
+          <div><div class="item-title">${escapeHtml(t.title)}</div>${t.note?`<div class="item-note">${escapeHtml(t.note)}</div>`:""}</div>
           <div class="item-actions">
             ${canRun?`<button class="mini" data-run="${escapeHtml(t.id)}" aria-label="Executar esta tarefa" title="Executar">▶</button>`:'<span class="muted" aria-label="Bloqueada">🔒</span>'}
             <button class="mini" data-edit="${escapeHtml(t.id)}" aria-label="Editar tarefa" title="Editar">✎</button>
