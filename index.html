@@ -158,7 +158,7 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
   const SYNC_CONFIG_KEY = "uma-de-cada-vez-supabase-config-v1";
   const SYNC_SESSION_KEY = "uma-de-cada-vez-supabase-session-v1";
   const $ = id => document.getElementById(id);
-  const fresh = () => ({active:null, queue:[], done:[]});
+  const fresh = () => ({active:null, queue:[], done:[], deleted:[]});
   let state = load();
   let toastTimer;
   let syncTimer = null;
@@ -179,7 +179,7 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
       if(!raw) return fresh();
       const parsed = JSON.parse(raw);
       if(!parsed || !Array.isArray(parsed.queue) || !Array.isArray(parsed.done)) return fresh();
-      return {active: parsed.active || null, queue: parsed.queue, done: parsed.done};
+      return {active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[]};
     }catch(e){ return fresh(); }
   }
   function save(){
@@ -231,6 +231,35 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
       pushCloudState().catch(e=>setSyncStatus("Erro ao sincronizar: "+e.message));
     },700);
   }
+  function sameState(a,b){ return JSON.stringify(a)===JSON.stringify(b); }
+  function mergeStates(local, remote){
+    const doneMap=new Map();
+    [...(local.done||[]),...(remote.done||[])].forEach(task=>{
+      if(task && task.id) doneMap.set(task.id,task);
+    });
+    const done=[...doneMap.values()].sort((a,b)=>String(b.completedAt||"").localeCompare(String(a.completedAt||"")));
+    const doneIds=new Set(doneMap.keys());
+    const deleted=new Set([...(local.deleted||[]),...(remote.deleted||[])]);
+    const tasks=new Map();
+    const ordered=[];
+    const add=task=>{
+      if(!task || !task.id || doneIds.has(task.id) || deleted.has(task.id) || tasks.has(task.id)) return;
+      tasks.set(task.id,task); ordered.push(task);
+    };
+    add(local.active);
+    (local.queue||[]).forEach(add);
+    add(remote.active);
+    (remote.queue||[]).forEach(add);
+    return {active:ordered.shift()||null,queue:ordered,done,deleted:[...deleted]};
+  }
+  function applyMergedState(merged,message){
+    suppressSync=true;
+    state=merged;
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    suppressSync=false;
+    render();
+    setSyncStatus(message);
+  }
   async function pushCloudState(){
     if(!syncConfig || !syncSession) return;
     if(syncBusy){
@@ -239,6 +268,13 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
     }
     syncBusy=true;
     try{
+      const remote=await fetchCloudState();
+      if(remote && validState(remote.data)){
+        const merged=mergeStates(state,remote.data);
+        if(!sameState(state,merged)){
+          suppressSync=true; state=merged; localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); suppressSync=false; render();
+        }
+      }
       const stamp=new Date().toISOString();
       const snapshot=JSON.parse(JSON.stringify(state));
       const response=await authorizedFetch("/rest/v1/task_states?on_conflict=user_id",{
@@ -247,7 +283,7 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
         body:JSON.stringify({user_id:syncSession.user.id,data:snapshot,updated_at:stamp})
       });
       if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.message||"Falha ao gravar os dados na nuvem.");}
-      setSyncStatus("Sincronizado. Esta conta está conectada neste dispositivo.");
+      setSyncStatus("Sincronizado. Alterações deste dispositivo foram enviadas à nuvem.");
       lastRemoteUpdatedAt=stamp;
     }finally{syncBusy=false;}
   }
@@ -260,49 +296,27 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
   function validState(data){
     return data && (data.active===null || typeof data.active==="object") && Array.isArray(data.queue) && Array.isArray(data.done);
   }
-  function hasContent(data){
-    return !!(data && (data.active || data.queue?.length || data.done?.length));
-  }
-  function applyCloudState(remote, message){
-    suppressSync=true;
-    state={active:remote.data.active||null,queue:remote.data.queue,done:remote.data.done};
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-    suppressSync=false;
-    lastRemoteUpdatedAt=remote.updated_at || null;
-    render();
-    setSyncStatus(message);
-  }
   async function initializeCloudSync(){
     const remote=await fetchCloudState();
     if(!remote){ await pushCloudState(); return; }
     if(!validState(remote.data)) throw new Error("Os dados encontrados na nuvem estão em formato inválido. Seus dados locais foram preservados.");
-    lastRemoteUpdatedAt=remote.updated_at || null;
-    const localHasData=hasContent(state);
-    const cloudHasData=hasContent(remote.data);
-    if(cloudHasData && !localHasData){
-      applyCloudState(remote,"Fila existente na nuvem carregada neste dispositivo.");
-      return;
-    }
-    if(localHasData && !cloudHasData){ await pushCloudState(); return; }
-    if(!localHasData && !cloudHasData){
-      applyCloudState(remote,"Conta conectada. A fila está vazia nos dois dispositivos.");
-      return;
-    }
-    const useCloud=confirm("Já existem dados neste dispositivo e na nuvem.\n\nOK: substituir os dados locais pelos dados da nuvem.\nCancelar: manter os dados locais e enviá-los para a nuvem.");
-    if(useCloud) applyCloudState(remote,"Dados da nuvem carregados neste dispositivo.");
-    else await pushCloudState();
+    const merged=mergeStates(state,remote.data);
+    applyMergedState(merged,"Dados locais e da nuvem combinados neste dispositivo.");
+    if(!sameState(merged,remote.data)) await pushCloudState();
+    else setSyncStatus("Sincronizado. Este dispositivo recebeu a versão atual da nuvem.");
   }
   async function pollCloudState(){
     if(!syncConfig || !syncSession || syncBusy || syncTimer || document.hidden) return;
     try{
       const remote=await fetchCloudState();
-      if(syncTimer) return; // Houve alteração local enquanto a consulta estava em andamento.
-      if(remote && validState(remote.data) && remote.updated_at && (!lastRemoteUpdatedAt || remote.updated_at>lastRemoteUpdatedAt)){
-        lastRemoteUpdatedAt=remote.updated_at;
-        suppressSync=true; state=remote.data; localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); suppressSync=false;
-        render();
-        setSyncStatus("Fila atualizada a partir de outro dispositivo.");
-      }
+      if(syncTimer || !remote) return;
+      if(!validState(remote.data)) throw new Error("Os dados da nuvem estão em formato inválido.");
+      const merged=mergeStates(state,remote.data);
+      const localChanged=!sameState(state,merged);
+      const cloudChanged=!sameState(remote.data,merged);
+      if(localChanged) applyMergedState(merged,"Fila atualizada e conciliada com a nuvem.");
+      if(cloudChanged) await pushCloudState();
+      else if(localChanged) setSyncStatus("Sincronização concluída. Os dispositivos estão alinhados.");
     }catch(e){ setSyncStatus("Sincronização pausada: "+e.message); }
   }
   function setSyncStatus(message){ const el=$("syncStatus"); if(el) el.textContent=message; }
@@ -400,7 +414,7 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
   function removeTask(taskId){
     const task=state.queue.find(t=>t.id===taskId);
     if(!task || !confirm(`Remover "${task.title}" da fila?`)) return;
-    state.queue=state.queue.filter(t=>t.id!==taskId); save(); render(); showToast("Tarefa removida da fila.");
+    state.deleted=Array.isArray(state.deleted)?state.deleted:[]; state.deleted.push(taskId); state.queue=state.queue.filter(t=>t.id!==taskId); save(); render(); showToast("Tarefa removida da fila.");
   }
   function editTask(taskId){
     const task=state.queue.find(t=>t.id===taskId); if(!task) return;

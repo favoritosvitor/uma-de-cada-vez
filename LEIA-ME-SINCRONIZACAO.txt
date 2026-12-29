@@ -1,15 +1,16 @@
-UMA DE CADA VEZ - VERSAO CORRIGIDA COM SINCRONIZACAO
+UMA DE CADA VEZ - VERSAO COM SINCRONIZACAO BIDIRECIONAL CORRIGIDA
 
 O QUE FOI CORRIGIDO
 - A consulta periodica agora volta a funcionar depois do primeiro salvamento.
 - Trocar de tela ou redesenhar a interface nao dispara salvamento nem sobrescreve a nuvem.
-- Um dispositivo sem tarefas locais carrega automaticamente a fila que ja existe na nuvem.
+- A sincronizacao combina tarefas locais e da nuvem, evitando que uma fila local menor apague tarefas do outro aparelho.
+- Tarefas concluidas prevalecem sobre copias ainda pendentes, evitando que reaparecam como nao concluidas.
 - Se houver dados diferentes nos dois lados, o aplicativo pede confirmacao antes de substituir.
 - Ao voltar para a aba do aplicativo, ele consulta a nuvem imediatamente.
 - Cache offline atualizado e caminhos dos icones corrigidos.
 
 PUBLICACAO
-1) Faca backup/exportacao da fila atual antes de substituir os arquivos.
+1) Como os dados atuais sao apenas testes, nao e necessario fazer backup neste momento.
 2) Extraia este ZIP.
 3) Envie TODOS os arquivos e imagens da pasta para a raiz do repositorio GitHub, substituindo os arquivos de mesmo nome.
 4) Aguarde a publicacao do GitHub Pages.
