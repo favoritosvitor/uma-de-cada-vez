@@ -619,15 +619,14 @@ input[type=text],textarea{background:#F4F8FB;color:#102F50;border-color:#D5E1EA}
     const raw=String((task&&task.title)||"")+" "+String((task&&task.note)||"");
     const text=raw.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     const personalCare=[
-      [/\\b(fazer a barba|barbear|aparar a barba|raspar a barba)\\b/,"🧔"],
-      [/\\b(fazer o bigode|aparar o bigode)\\b/,"👨🏻‍🦰"],
-      [/\\b(cortar o cabelo|corte de cabelo|cabeleireiro|barbeiro)\\b/,"💇"],
-      [/\\b(barbear|lamina de barbear|aparelho de barbear)\\b/,"🪒"],
-      [/\\b(escovar os dentes|fio dental|higiene bucal)\\b/,"🪥"],
-      [/\\b(lavar o cabelo|shampoo|condicionador)\\b/,"🧴"],
-      [/\\b(tomar banho|banho)\\b/,"🚿"],
-      [/\\b(fazer as unhas|manicure|pedicure|esmalte)\\b/,"💅"],
-      [/\\b(barba)\\b/,"🧔"]
+      [/\b(fazer a barba|barbear|aparar a barba|raspar a barba|barba)\b/,"🧔"],
+      [/\b(fazer o bigode|aparar o bigode|bigode)\b/,"🥸"],
+      [/\b(cortar o cabelo|corte de cabelo|cabeleireiro|barbeiro)\b/,"💇"],
+      [/\b(lamina de barbear|aparelho de barbear)\b/,"🪒"],
+      [/\b(escovar os dentes|fio dental|higiene bucal)\b/,"🪥"],
+      [/\b(lavar o cabelo|shampoo|condicionador)\b/,"🧴"],
+      [/\b(tomar banho|banho)\b/,"🚿"],
+      [/\b(fazer as unhas|manicure|pedicure|esmalte)\b/,"💅"]
     ];
     for(const [pattern,emoji] of personalCare){if(pattern.test(text)) return emoji;}
     const rules=[
