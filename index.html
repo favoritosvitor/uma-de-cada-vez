@@ -99,8 +99,11 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
 .study-day{min-width:0;min-height:53px;border:1px solid var(--line);border-radius:10px;background:#E1E8EE;color:#203747;padding:4px 3px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .study-day.empty{background:transparent;border:0;min-height:0;padding:0}
 .study-day-date{font-size:10px;font-weight:800;white-space:nowrap}
-.study-day-time{font-size:11px;font-weight:750;color:#174D7A;text-align:center;overflow-wrap:anywhere}
-.study-day.has-time{background:#D5E9F8;border-color:#7FA6C2}
+.study-day-time{font-size:11px;font-weight:750;color:inherit;text-align:center;overflow-wrap:anywhere}
+.study-day.study-zero{background:#17212B;border-color:#17212B;color:#FFFFFF}
+.study-day.study-low{background:#F4A3A0;border-color:#E98282;color:#542B31}
+.study-day.study-mid{background:#8BCF9B;border-color:#69BD83;color:#173F27}
+.study-day.study-high{background:#34C759;border-color:#22A447;color:#103B20}
 .study-day.today{outline:2px solid #58748D;outline-offset:1px}
 @media(max-width:380px){.study-calendar{gap:3px}.study-day{min-height:48px;padding:3px 1px}.study-day-date{font-size:9px}.study-day-time{font-size:10px}}
 
@@ -517,9 +520,8 @@ html{background:#4B9DE5}
   </div>
 </section>
 <section id="studyScreen" class="screen">
-  <div class="page-head"><div class="eyebrow">Acompanhamento acadêmico</div><h1>Estudos de Medicina</h1><p class="sub">Registre manualmente o tempo estudado em cada dia.</p></div>
+  <div class="page-head"><h1>Estudos de Medicina</h1></div>
   <div id="studyCalendar"></div>
-  <p class="muted" style="text-align:center;margin:18px 0">Toque em um dia para registrar ou corrigir a duração. Deixe em branco para apagar.</p>
 </section>
 </main>
 </div>
@@ -787,6 +789,8 @@ html{background:#4B9DE5}
     const root=$("studyCalendar");if(!root)return;
     const specs=[{year:2026,month:11,start:28,end:31,label:"Dezembro de 2026"},{year:2027,month:0,start:1,end:31,label:"Janeiro de 2027"}];
     const weekdays=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
+    const now=new Date();
+    const todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
     root.innerHTML=specs.map(s=>{
       const offset=(new Date(Date.UTC(s.year,s.month,s.start)).getUTCDay()+6)%7;
       const cells=Array(offset).fill('<div class="study-day empty"></div>');
@@ -794,8 +798,11 @@ html{background:#4B9DE5}
       for(let d=s.start;d<=s.end;d++){
         const key=s.year+"-"+String(s.month+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
         const item=state.studyLog&&state.studyLog[key];
-        const time=item&&item.minutes>0?studyDuration(item.minutes):"";
-        const cls="study-day"+(time?" has-time":"")+(key==="2026-12-30"?" today":"");
+        const minutes=item&&Number.isFinite(Number(item.minutes))?Math.max(0,Number(item.minutes)):0;
+        const time=minutes>0?studyDuration(minutes):"";
+        const eligible=key<=todayKey;
+        const colorClass=eligible?(minutes===0?" study-zero":minutes<120?" study-low":minutes<180?" study-mid":" study-high"):"";
+        const cls="study-day"+colorClass+(key===todayKey?" today":"");
         const month=s.month===11?"dezembro":"janeiro";
         const label=d+" de "+month+(time?", "+time:"");
         cells.push('<button type="button" class="'+cls+'" data-study-date="'+key+'" aria-label="'+label+'"><span class="study-day-date">'+d+"/"+mon+'</span><span class="study-day-time">'+(time||"·")+'</span></button>');
@@ -1289,9 +1296,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "(v. 87 - " + time + ")";
+          status.textContent = "(v. 88 - " + time + ")";
         } else {
-          status.textContent = "(v. 87)";
+          status.textContent = "(v. 88)";
         }
       }
       const checkForUpdate = () => {
