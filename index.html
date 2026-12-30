@@ -1070,7 +1070,7 @@ html{background:#4B9DE5}
     };
     const pendingByBlock=new Map();
     state.ledger.forEach((id,index)=>{
-      if(state.done.some(t=>t.id===id)||deleted.has(id)||(state.active&&state.active.id===id))return;
+      if(fulfilled.has(id)||(state.active&&state.active.id===id))return;
       const block=Math.floor(index/5);
       if(!pendingByBlock.has(block))pendingByBlock.set(block,[]);
       pendingByBlock.get(block).push(id);
