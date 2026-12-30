@@ -678,7 +678,7 @@ html{background:#4B9DE5}
       if(task&&task.id&&!fulfilled.has(task.id)&&!doneIds.has(task.id)&&!tasks.has(task.id)) tasks.set(task.id,task);
     });
     const ordered=[...tasks.values()].sort((a,b)=>ledger.indexOf(a.id)-ledger.indexOf(b.id));
-    const preferred=local.active&&tasks.has(local.active.id)?tasks.get(local.active.id):(remote.active&&tasks.has(remote.active.id)?tasks.get(remote.active.id):null);
+    const preferred=remote.active&&tasks.has(remote.active.id)?tasks.get(remote.active.id):(local.active&&tasks.has(local.active.id)?tasks.get(local.active.id):null);
     const active=preferred||null;
     const queue=ordered.filter(task=>!active||task.id!==active.id);
     const merged={active,queue,done,deleted:[...deleted],completedIds,ledger};
