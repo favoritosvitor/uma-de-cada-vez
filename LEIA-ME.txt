@@ -10,3 +10,4 @@ Envie todos estes arquivos para a raiz (root) do repositorio:
 - icon-512-maskable.png
 
 Depois configure Settings > Pages > Deploy from a branch > main > /(root) > Save.
+
