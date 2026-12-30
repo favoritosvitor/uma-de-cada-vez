@@ -101,6 +101,9 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
 .study-day.empty{background:transparent;border:0;min-height:0;padding:0}
 .study-day-date{font-size:10px;font-weight:800;white-space:nowrap}
 .study-day-time{font-size:11px;font-weight:750;color:inherit;text-align:center;overflow-wrap:anywhere}
+.study-day-select{width:100%;max-width:100%;min-width:0;border:0;border-radius:6px;background:#FFFFFFB8;color:inherit;font:700 9px/1.2 system-ui,sans-serif;text-align:center;text-align-last:center;padding:3px 0;outline-offset:1px}
+.study-day-select:focus-visible{outline:2px solid #58748D}
+.study-day-select option{background:#fff;color:#173F27}
 .study-day.study-zero{background:#17212B;border-color:#17212B;color:#FFFFFF}
 .study-day.study-low{background:#FCE6E6;border-color:#F0D1D1;color:#542B31}
 .study-day.study-mid{background:#CBECD1;border-color:#B5E2BE;color:#173F27}
@@ -806,25 +809,38 @@ html{background:#4B9DE5}
         const cls="study-day"+colorClass+(key===todayKey?" today":"");
         const month=s.month===11?"dezembro":"janeiro";
         const label=d+" de "+month+(time?", "+time:"");
-        cells.push('<button type="button" class="'+cls+'" data-study-date="'+key+'" aria-label="'+label+'"><span class="study-day-date">'+d+"/"+mon+'</span><span class="study-day-time">'+(time||"·")+'</span></button>');
+        const presets=[0,30,60,90,120,150,180,210,240];
+        const selected=presets.includes(minutes)?String(minutes):"custom";
+        const options=[
+          ["0","·"],["30","30min"],["60","1h"],["90","1h30"],["120","2h"],
+          ["150","2h30"],["180","3h"],["210","3h30"],["240","4h"],
+          ["custom",selected==="custom"?time:"Outro…"]
+        ].map(([value,text])=>'<option value="'+value+'"'+(selected===value?' selected':'')+'>'+text+'</option>').join("");
+        cells.push('<div class="'+cls+'" aria-label="'+label+'"><span class="study-day-date">'+d+"/"+mon+'</span><select class="study-day-select" data-study-date="'+key+'" aria-label="Tempo estudado em '+label+'">'+options+'</select></div>');
       }
       return '<section class="study-month"><div class="study-calendar">'+weekdays.map(x=>'<div class="study-weekday">'+x+'</div>').join("")+cells.join("")+'</div></section>';
     }).join("");
-    root.querySelectorAll("[data-study-date]").forEach(b=>b.addEventListener("click",()=>editStudyDay(b.dataset.studyDate)));
+    root.querySelectorAll("[data-study-date]").forEach(select=>select.addEventListener("change",()=>editStudyDay(select.dataset.studyDate,select.value)));
   }
-  function editStudyDay(key){
-    const old=state.studyLog&&state.studyLog[key];
-    const answer=prompt("Tempo estudado. Exemplos: 2h30, 2:30 ou 150 (minutos). Deixe vazio para apagar.",old&&old.minutes>0?studyDuration(old.minutes):"");
-    if(answer===null)return;
-    if(!answer.trim()){state.studyLog=state.studyLog||{};state.studyLog[key]={minutes:0,updatedAt:new Date().toISOString()};save();renderStudyCalendar();return;}
-    const value=answer.trim().toLowerCase();
-    let minutes=NaN;
-    const hm=value.match(/^(\d{1,2})\s*h\s*(\d{1,2})?$/);
-    const clock=value.match(/^(\d{1,2}):(\d{2})$/);
-    if(hm)minutes=Number(hm[1])*60+Number(hm[2]||0);
-    else if(clock)minutes=Number(clock[1])*60+Number(clock[2]);
-    else if(/^\d+$/.test(value))minutes=Number(value);
-    if(!Number.isInteger(minutes)||minutes<1||minutes>1440||(clock&&Number(clock[2])>59)||(hm&&Number(hm[2]||0)>59)){showToast("Use, por exemplo, 2h30, 2:30 ou 150 minutos.");return;}
+  function editStudyDay(key,choice){
+    if(choice==="custom"){
+      const old=state.studyLog&&state.studyLog[key];
+      const answer=prompt("Digite o tempo desejado. Exemplos: 2h15, 2:15 ou 135 (minutos). Deixe vazio para registrar zero.",old&&old.minutes>0?studyDuration(old.minutes):"");
+      if(answer===null){renderStudyCalendar();return;}
+      if(!answer.trim()){setStudyMinutes(key,0);return;}
+      const value=answer.trim().toLowerCase();
+      let minutes=NaN;
+      const hm=value.match(/^(\\d{1,2})\\s*h\\s*(\\d{1,2})?$/);
+      const clock=value.match(/^(\\d{1,2}):(\\d{2})$/);
+      if(hm)minutes=Number(hm[1])*60+Number(hm[2]||0);
+      else if(clock)minutes=Number(clock[1])*60+Number(clock[2]);
+      else if(/^\\d+$/.test(value))minutes=Number(value);
+      if(!Number.isInteger(minutes)||minutes<1||minutes>1440||(clock&&Number(clock[2])>59)||(hm&&Number(hm[2]||0)>59)){showToast("Use, por exemplo, 2h15, 2:15 ou 135 minutos.");renderStudyCalendar();return;}
+      setStudyMinutes(key,minutes);return;
+    }
+    setStudyMinutes(key,Number(choice)||0);
+  }
+  function setStudyMinutes(key,minutes){
     state.studyLog=state.studyLog||{};
     state.studyLog[key]={minutes,updatedAt:new Date().toISOString()};
     save();renderStudyCalendar();
@@ -1297,9 +1313,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "(v. 92 - " + time + ")";
+          status.textContent = "(v. 93 - " + time + ")";
         } else {
-          status.textContent = "(v. 92)";
+          status.textContent = "(v. 93)";
         }
       }
       const checkForUpdate = () => {
