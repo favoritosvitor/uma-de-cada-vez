@@ -554,7 +554,7 @@ html{background:#4B9DE5}
   const SYNC_CONFIG_KEY = "uma-de-cada-vez-supabase-config-v1";
   const SYNC_SESSION_KEY = "uma-de-cada-vez-supabase-session-v1";
   const $ = id => document.getElementById(id);
-  const fresh = () => ({active:null, queue:[], done:[], deleted:[], completedIds:[], ledger:[]});
+  const fresh = () => ({active:null, queue:[], done:[], deleted:[], completedIds:[], ledger:[], studyLog:{}});
   let state = load();
   let toastTimer;
   let syncTimer = null;
@@ -575,7 +575,7 @@ html{background:#4B9DE5}
       if(!raw) return fresh();
       const parsed = JSON.parse(raw);
       if(!parsed || !Array.isArray(parsed.queue) || !Array.isArray(parsed.done)) return fresh();
-      const loaded={active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[], completedIds: Array.isArray(parsed.completedIds)?parsed.completedIds:parsed.done.map(t=>t&&t.id).filter(Boolean), ledger:Array.isArray(parsed.ledger)?parsed.ledger:[]};
+      const loaded={active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[], completedIds: Array.isArray(parsed.completedIds)?parsed.completedIds:parsed.done.map(t=>t&&t.id).filter(Boolean), ledger:Array.isArray(parsed.ledger)?parsed.ledger:[],studyLog:parsed.studyLog&&typeof parsed.studyLog==="object"?parsed.studyLog:{}};
       ensureLedger(loaded);
       return loaded;
     }catch(e){ return fresh(); }
@@ -689,7 +689,9 @@ html{background:#4B9DE5}
     const preferred=preferLocal?(local.active&&tasks.has(local.active.id)?tasks.get(local.active.id):(remote.active&&tasks.has(remote.active.id)?tasks.get(remote.active.id):null)):(remote.active&&tasks.has(remote.active.id)?tasks.get(remote.active.id):(local.active&&tasks.has(local.active.id)?tasks.get(local.active.id):null));
     const active=preferred||null;
     const queue=ordered.filter(task=>!active||task.id!==active.id);
-    const merged={active,queue,done,deleted:[...deleted],completedIds,ledger};
+    const studyLog={...(remote.studyLog||{}),...(local.studyLog||{})};
+    Object.keys(remote.studyLog||{}).forEach(day=>{const a=local.studyLog&&local.studyLog[day],b=remote.studyLog[day];if(a&&b&&(Date.parse(b.updatedAt||"")||0)>(Date.parse(a.updatedAt||"")||0))studyLog[day]=b;});
+    const merged={active,queue,done,deleted:[...deleted],completedIds,ledger,studyLog};
     promoteNextFor(merged);
     return merged;
   }
