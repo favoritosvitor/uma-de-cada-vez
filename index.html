@@ -92,6 +92,17 @@ textarea{resize:vertical;min-height:72px}#newNote{min-height:44px;height:44px;re
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e6f8ef;color:#123326;padding:11px 16px;border-radius:99px;font-size:13px;font-weight:700;transition:.2s;z-index:20;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
 @media(max-width:430px){.app{padding-left:14px;padding-right:14px}.header-actions .icon-btn{padding:9px}.queue-item{grid-template-columns:32px 1fr auto;gap:7px}.mini{padding:7px}.task-card{min-height:310px}}
+.study-month{margin:20px 0 26px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;overflow:hidden}
+.study-month h2{text-align:center;margin:4px 0 14px;font-size:21px}
+.study-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.study-weekday{text-align:center;font-size:10px;font-weight:800;color:var(--muted);padding:4px 0}
+.study-day{min-width:0;min-height:76px;border:1px solid var(--line);border-radius:10px;background:#E1E8EE;color:#203747;padding:6px 3px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.study-day.empty{background:transparent;border:0;min-height:0;padding:0}
+.study-day-date{font-size:10px;font-weight:800;white-space:nowrap}
+.study-day-time{font-size:11px;font-weight:750;color:#174D7A;text-align:center;overflow-wrap:anywhere}
+.study-day.has-time{background:#D5E9F8;border-color:#7FA6C2}
+.study-day.today{outline:2px solid #58748D;outline-offset:1px}
+@media(max-width:380px){.study-calendar{gap:3px}.study-day{min-height:68px;padding:5px 1px}.study-day-date{font-size:9px}.study-day-time{font-size:10px}}
 
 /* Paleta azul névoa original escolhida pelo usuário */
 :root{color-scheme:light;--bg:#93A9BC;--panel:#C9D5DF;--panel2:#B9C9D6;--line:#AABBC9;--text:#203747;--muted:#4C6274;--accent:#58748D;--accent2:#405F78;--danger:#A34F59;--gold:#806A43}
@@ -465,6 +476,8 @@ html{background:#4B9DE5}
 <header>
   <div class="brand"><span class="brand-top">UMA DE CADA VEZ</span><small class="brand-check" id="appCheckStatus">Verificando versão…</small></div>
   <div class="header-actions">
+    <button class="icon-btn" id="tasksPageBtn" type="button">Tarefas</button>
+    <button class="icon-btn" id="studyPageBtn" type="button">Estudos</button>
     <button class="icon-btn" id="syncBtn" type="button">Sincronizar</button>
   </div>
 </header>
@@ -503,8 +516,12 @@ html{background:#4B9DE5}
     <p class="muted" style="font-size:12px;margin:9px 0 0;text-align:center">Apaga todas as tarefas, inclusive o histórico de concluídas.</p>
   </div>
 </section>
+<section id="studyScreen" class="screen">
+  <div class="page-head"><div class="eyebrow">Acompanhamento acadêmico</div><h1>Estudos de Medicina</h1><p class="sub">Registre manualmente o tempo estudado em cada dia.</p></div>
+  <div id="studyCalendar"></div>
+  <p class="muted" style="text-align:center;margin:18px 0">Toque em um dia para registrar ou corrigir a duração. Deixe em branco para apagar.</p>
+</section>
 </main>
-
 </div>
 
 
