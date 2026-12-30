@@ -779,6 +779,47 @@ html{background:#4B9DE5}
       else if(localChanged) setSyncStatus("Sincronização concluída. Os dispositivos estão alinhados.");
     }catch(e){ setSyncStatus("Sincronização pausada: "+e.message); }
   }
+  function studyDuration(minutes){
+    const h=Math.floor(minutes/60),m=minutes%60;
+    return h?(m?h+"h"+String(m).padStart(2,"0"):h+"h"):m+"min";
+  }
+  function renderStudyCalendar(){
+    const root=$("studyCalendar");if(!root)return;
+    const specs=[{year:2026,month:11,start:28,end:31,label:"Dezembro de 2026"},{year:2027,month:0,start:1,end:31,label:"Janeiro de 2027"}];
+    const weekdays=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
+    root.innerHTML=specs.map(s=>{
+      const offset=(new Date(Date.UTC(s.year,s.month,s.start)).getUTCDay()+6)%7;
+      const cells=Array(offset).fill('<div class="study-day empty"></div>');
+      const mon=s.month===11?"DEZ":"JAN";
+      for(let d=s.start;d<=s.end;d++){
+        const key=s.year+"-"+String(s.month+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+        const item=state.studyLog&&state.studyLog[key];
+        const time=item&&item.minutes>0?studyDuration(item.minutes):"";
+        const cls="study-day"+(time?" has-time":"")+(key==="2026-12-30"?" today":"");
+        const month=s.month===11?"dezembro":"janeiro";
+        const label=d+" de "+month+(time?", "+time:"");
+        cells.push('<button type="button" class="'+cls+'" data-study-date="'+key+'" aria-label="'+label+'"><span class="study-day-date">'+d+"/"+mon+'</span><span class="study-day-time">'+(time||"·")+'</span></button>');
+      }
+      return '<section class="study-month"><h2>'+s.label+'</h2><div class="study-calendar">'+weekdays.map(x=>'<div class="study-weekday">'+x+'</div>').join("")+cells.join("")+'</div></section>';
+    }).join("");
+    root.querySelectorAll("[data-study-date]").forEach(b=>b.addEventListener("click",()=>editStudyDay(b.dataset.studyDate)));
+  }
+  function editStudyDay(key){
+    const old=state.studyLog&&state.studyLog[key];
+    const answer=prompt("Tempo de estudo em minutos. Ex.: 150 = 2h30. Deixe vazio para apagar.",old?String(old.minutes):"");
+    if(answer===null)return;
+    if(!answer.trim()){delete state.studyLog[key];save();renderStudyCalendar();return;}
+    const minutes=Number(answer.trim());
+    if(!Number.isInteger(minutes)||minutes<1||minutes>1440){showToast("Informe minutos inteiros entre 1 e 1440.");return;}
+    state.studyLog=state.studyLog||{};
+    state.studyLog[key]={minutes,updatedAt:new Date().toISOString()};
+    save();renderStudyCalendar();
+  }
+  function showPage(study){
+    $("manageScreen").classList.toggle("active",!study);
+    $("studyScreen").classList.toggle("active",study);
+    if(study)renderStudyCalendar();
+  }
   function updateSyncButton(){
     const button=$("syncBtn");
     if(!button) return;
@@ -1153,6 +1194,8 @@ html{background:#4B9DE5}
     reader.readAsText(file);
   }
   updateSyncButton();
+  $("tasksPageBtn").addEventListener("click",()=>showPage(false));
+  $("studyPageBtn").addEventListener("click",()=>showPage(true));
   $("syncBtn").addEventListener("click",openSyncModal);
   $("syncClose").addEventListener("click",closeSyncModal);
   $("syncModal").addEventListener("click",e=>{if(e.target===$("syncModal"))closeSyncModal();});
@@ -1226,7 +1269,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 83)";
+          status.textContent = "Atualizado às " + time + " (v. 84)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
