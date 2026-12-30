@@ -102,7 +102,7 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
 .study-day-time{font-size:11px;font-weight:750;color:inherit;text-align:center;overflow-wrap:anywhere}
 .study-day.study-zero{background:#17212B;border-color:#17212B;color:#FFFFFF}
 .study-day.study-low{background:#F4A3A0;border-color:#E98282;color:#542B31}
-.study-day.study-mid{background:#8BCF9B;border-color:#69BD83;color:#173F27}
+.study-day.study-mid{background:#BFE8C8;border-color:#8BCF9B;color:#173F27}
 .study-day.study-high{background:#34C759;border-color:#22A447;color:#103B20}
 .study-day.today{outline:2px solid #58748D;outline-offset:1px}
 @media(max-width:380px){.study-calendar{gap:3px}.study-day{min-height:48px;padding:3px 1px}.study-day-date{font-size:9px}.study-day-time{font-size:10px}}
@@ -1296,9 +1296,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "(v. 88 - " + time + ")";
+          status.textContent = "(v. 89 - " + time + ")";
         } else {
-          status.textContent = "(v. 88)";
+          status.textContent = "(v. 89)";
         }
       }
       const checkForUpdate = () => {
