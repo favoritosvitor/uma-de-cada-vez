@@ -989,6 +989,9 @@ html{background:#4B9DE5}
       [/\b(yoga|meditacao)\b/,"🧘"],
 
       // Casa, objetos e serviços.
+      // Alimentação e organização do guarda-roupa.
+      [/\b(dieta|alimentacao|plano alimentar|reeducacao alimentar|nutricao|alimentar-se)\b/,"🥗"],
+      [/\b(arrumar|organizar|guardar|dobrar|separar)\s+(o\s+)?guarda[- ]roupa\b|\bguarda[- ]roupa\b/,"🧥"],
       [/\b(conta de luz|energia eletrica|lampada)\b/,"💡"],[/\b(conta de agua|torneira|vazamento|chuveiro)\b/,"🚿"],
       [/\b(passaporte|rg|identidade|cpf)\b/,"🪪"],[/\b(cnh|carteira de motorista)\b/,"🚘"],
       [/\b(wifi|internet|roteador|modem)\b/,"📶"],[/\b(senha|login|autenticacao)\b/,"🔐"],
@@ -1001,7 +1004,7 @@ html{background:#4B9DE5}
       [/\b(padaria|pao)\b/,"🥖"],[/\b(cafe|cafeteira)\b/,"☕"],[/\barroz\b/,"🍚"],[/\bfeijao\b/,"🫘"],
       [/\bpizza\b/,"🍕"],[/\b(bolo|aniversario)\b/,"🎂"],[/\bbanana\b/,"🍌"],[/\bmaca\b/,"🍎"],
       [/\blaranja\b/,"🍊"],[/\bmorango\b/,"🍓"],[/\buva\b/,"🍇"],[/\bmanga\b/,"🥭"],
-      [/\b(louca|pratos|pia)\b/,"🍽️"],[/\b(roupas?|lavar roupas?|maquina de lavar)\b/,"🧺"],
+      [/\b(louca|pratos|pia)\b/,"🍽️"],[/\b(lavar roupa|lavar roupas|lavanderia|maquina de lavar|colocar roupa para lavar)\b/,"🧺"],
       [/\b(passar roupa|ferro de passar)\b/,"👔"],[/\b(aspirador|aspirar)\b/,"🧹"],
       [/\b(limpar|faxina|esfregar)\b/,"🧽"],[/\b(lixo|reciclagem)\b/,"🗑️"],
       [/\b(cama|lencol|arrumar a cama)\b/,"🛏️"],[/\b(banheiro|vaso sanitario)\b/,"🚽"],
@@ -1198,7 +1201,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 81)";
+          status.textContent = "Atualizado às " + time + " (v. 82)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
