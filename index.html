@@ -675,7 +675,12 @@ html{background:#4B9DE5}
     const doneIds=new Set(doneMap.keys());
     const tasks=new Map();
     [remote.active,...(remote.queue||[]),local.active,...(local.queue||[])].forEach(task=>{
-      if(task&&task.id&&!fulfilled.has(task.id)&&!doneIds.has(task.id)&&!tasks.has(task.id)) tasks.set(task.id,task);
+      if(!task||!task.id||fulfilled.has(task.id)||doneIds.has(task.id)) return;
+      const existing=tasks.get(task.id);
+      if(!existing){tasks.set(task.id,task);return;}
+      const incomingTime=Date.parse(task.updatedAt||"")||0;
+      const existingTime=Date.parse(existing.updatedAt||"")||0;
+      if(incomingTime>existingTime) tasks.set(task.id,task);
     });
     const ordered=[...tasks.values()].sort((a,b)=>ledger.indexOf(a.id)-ledger.indexOf(b.id));
     const preferred=remote.active&&tasks.has(remote.active.id)?tasks.get(remote.active.id):(local.active&&tasks.has(local.active.id)?tasks.get(local.active.id):null);
@@ -949,7 +954,7 @@ html{background:#4B9DE5}
     const title=prompt("Editar tarefa:",task.title); if(title===null) return;
     if(!title.trim()){showToast("O título não pode ficar vazio.");return;}
     const note=prompt("Observação (opcional):",task.note||""); if(note===null) return;
-    task.title=title.trim();task.note=note.trim();save();render();showToast("Tarefa atualizada.");
+    task.title=title.trim();task.note=note.trim();task.updatedAt=new Date().toISOString();save();render();showToast("Tarefa atualizada.");
   }
   function formatDate(iso){
     if(!iso) return "";
