@@ -1198,7 +1198,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 80)";
+          status.textContent = "Atualizado às " + time + " (v. 81)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
