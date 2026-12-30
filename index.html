@@ -674,11 +674,11 @@ html{background:#4B9DE5}
     const done=[...doneMap.values()].sort((a,b)=>String(b.completedAt||"").localeCompare(String(a.completedAt||"")));
     const doneIds=new Set(doneMap.keys());
     const tasks=new Map();
-    [local.active,...(local.queue||[]),remote.active,...(remote.queue||[])].forEach(task=>{
+    [remote.active,...(remote.queue||[]),local.active,...(local.queue||[])].forEach(task=>{
       if(task&&task.id&&!fulfilled.has(task.id)&&!doneIds.has(task.id)&&!tasks.has(task.id)) tasks.set(task.id,task);
     });
     const ordered=[...tasks.values()].sort((a,b)=>ledger.indexOf(a.id)-ledger.indexOf(b.id));
-    const preferred=local.active&&tasks.has(local.active.id)?local.active:(remote.active&&tasks.has(remote.active.id)?remote.active:null);
+    const preferred=local.active&&tasks.has(local.active.id)?tasks.get(local.active.id):(remote.active&&tasks.has(remote.active.id)?tasks.get(remote.active.id):null);
     const active=preferred||null;
     const queue=ordered.filter(task=>!active||task.id!==active.id);
     const merged={active,queue,done,deleted:[...deleted],completedIds,ledger};
@@ -993,7 +993,7 @@ html{background:#4B9DE5}
       [/\b(padaria|pao)\b/,"🥖"],[/\b(cafe|cafeteira)\b/,"☕"],[/\barroz\b/,"🍚"],[/\bfeijao\b/,"🫘"],
       [/\bpizza\b/,"🍕"],[/\b(bolo|aniversario)\b/,"🎂"],[/\bbanana\b/,"🍌"],[/\bmaca\b/,"🍎"],
       [/\blaranja\b/,"🍊"],[/\bmorango\b/,"🍓"],[/\buva\b/,"🍇"],[/\bmanga\b/,"🥭"],
-      [/\b(louca|pratos|pia)\b/,"🍽️"],[/\b(roupa|lavar roupa|maquina de lavar)\b/,"🧺"],
+      [/\b(louca|pratos|pia)\b/,"🍽️"],[/\b(roupas?|lavar roupas?|maquina de lavar)\b/,"🧺"],
       [/\b(passar roupa|ferro de passar)\b/,"👔"],[/\b(aspirador|aspirar)\b/,"🧹"],
       [/\b(limpar|faxina|esfregar)\b/,"🧽"],[/\b(lixo|reciclagem)\b/,"🗑️"],
       [/\b(cama|lencol|arrumar a cama)\b/,"🛏️"],[/\b(banheiro|vaso sanitario)\b/,"🚽"],
@@ -1052,7 +1052,7 @@ html{background:#4B9DE5}
     const fulfilled=fulfilledIds(state);
     const firstPending=state.ledger.findIndex(id=>!fulfilled.has(id));
     const currentBlock=firstPending<0?Math.floor(Math.max(0,state.ledger.length-1)/5):Math.floor(firstPending/5);
-    const makeRow=(id)=>{
+    const makeRow=(id,locked=false)=>{
       const task=tasks.get(id);
       const index=state.ledger.indexOf(id);
       const localNumber=(index%5)+1;
@@ -1064,7 +1064,7 @@ html{background:#4B9DE5}
             ${task&&task.note?`<div class="item-note">${escapeHtml(task.note)}</div>`:""}
           </div>
           <div class="item-actions">
-            ${task?`<button class="mini" data-run="${escapeHtml(id)}" aria-label="Executar tarefa" title="Executar">▶</button><button class="mini" data-edit="${escapeHtml(id)}" aria-label="Editar tarefa" title="Editar">✎</button><button class="mini" data-remove="${escapeHtml(id)}" aria-label="Remover tarefa" title="Remover">×</button>`:""}
+            ${locked?'<span class="mini" aria-label="Tarefa bloqueada" title="Bloqueada até a liberação do bloco">🔒</span>':task?`<button class="mini" data-run="${escapeHtml(id)}" aria-label="Executar tarefa" title="Executar">▶</button><button class="mini" data-edit="${escapeHtml(id)}" aria-label="Editar tarefa" title="Editar">✎</button><button class="mini" data-remove="${escapeHtml(id)}" aria-label="Remover tarefa" title="Remover">×</button>`:""}
           </div>
         </div>`;
     };
@@ -1075,13 +1075,13 @@ html{background:#4B9DE5}
       if(!pendingByBlock.has(block))pendingByBlock.set(block,[]);
       pendingByBlock.get(block).push(id);
     });
-    const currentRows=(pendingByBlock.get(currentBlock)||[]).map(makeRow).join("");
+    const currentRows=(pendingByBlock.get(currentBlock)||[]).map(id=>makeRow(id,false)).join("");
     const futureBlocks=[...pendingByBlock.entries()].filter(([block])=>block>currentBlock).sort((a,b)=>a[0]-b[0]);
     const futureIds=futureBlocks.flatMap(([,ids])=>ids);
     const futureHtml=futureIds.length?`
       <details class="queue-more queue-block-more">
         <summary>${futureIds.length} tarefa${futureIds.length===1?"":"s"}</summary>
-        <div class="queue-more-list">${futureBlocks.map(([,ids],index)=>'<div class="queue-future-group'+(index===0?" first":"")+'">'+ids.map(makeRow).join("")+'</div>').join("")}</div>
+        <div class="queue-more-list">${futureBlocks.map(([,ids],index)=>'<div class="queue-future-group'+(index===0?" first":"")+'">'+ids.map(id=>makeRow(id,true)).join("")+'</div>').join("")}</div>
       </details>`:"";
     list.innerHTML=(currentRows||'<div class="empty"><strong>Nenhuma tarefa pendente neste bloco</strong></div>')+futureHtml;
     list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
