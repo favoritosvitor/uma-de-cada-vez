@@ -965,8 +965,9 @@ html{background:#4B9DE5}
     return d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
   }
   function taskEmoji(task){
-    const raw=String((task&&task.title)||"")+" "+String((task&&task.note)||"");
-    const text=raw.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const normalize=value=>String(value||"").toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const titleText=normalize(task&&task.title);
+    const noteText=normalize(task&&task.note);
     const rules=[
       // Cuidados pessoais: correspondências específicas antes das mais amplas.
       [/\b(fazer a barba|barbear|aparar a barba|raspar a barba|barba)\b/,"🧔"],
@@ -990,7 +991,7 @@ html{background:#4B9DE5}
 
       // Casa, objetos e serviços.
       // Alimentação e organização do guarda-roupa.
-      [/\b(dieta|alimentacao|plano alimentar|reeducacao alimentar|nutricao|alimentar-se)\b/,"🥗"],
+      [/\b(dieta|alimentacao|plano alimentar|reeducacao alimentar|nutricao|alimentar-se|cardapio|contar calorias|macros)\b/,"🥗"],
       [/\b(arrumar|organizar|guardar|dobrar|separar)\s+(o\s+)?guarda[- ]roupa\b|\bguarda[- ]roupa\b/,"🧥"],
       [/\b(conta de luz|energia eletrica|lampada)\b/,"💡"],[/\b(conta de agua|torneira|vazamento|chuveiro)\b/,"🚿"],
       [/\b(passaporte|rg|identidade|cpf)\b/,"🪪"],[/\b(cnh|carteira de motorista)\b/,"🚘"],
@@ -1031,7 +1032,12 @@ html{background:#4B9DE5}
       [/\b(casamento|alianca)\b/,"💍"],[/\b(igreja|oracao|culto|biblia)\b/,"🙏"],
       [/\b(reservar|agendar|marcar horario)\b/,"📅"]
     ];
-    for(const [pattern,emoji] of rules){if(pattern.test(text)) return emoji;}
+    // O título define a tarefa. A observação só serve como alternativa,
+    // evitando que uma palavra incidental na nota substitua o emoji do título.
+    for(const source of [titleText,noteText]){
+      if(!source) continue;
+      for(const [pattern,emoji] of rules){if(pattern.test(source)) return emoji;}
+    }
     // Sem correspondência confiável: não exibir emoji é melhor que inventar um.
     return "";
   }
@@ -1201,7 +1207,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 82)";
+          status.textContent = "Atualizado às " + time + " (v. 83)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
