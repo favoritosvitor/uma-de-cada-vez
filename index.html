@@ -332,6 +332,125 @@ html{background:#4B9DE5}
 #manageScreen .complete-circle{width:42px;height:42px;min-width:42px}
 #manageScreen .task-card .hint{font-size:11px;margin-top:5px!important}
 
+
+/* Modo noturno automático: acompanha a aparência configurada no dispositivo */
+@media (prefers-color-scheme: dark) {
+  :root{
+    color-scheme:dark;
+    --bg:#0D1725;--panel:#172538;--panel2:#1D3047;--line:#30445C;
+    --text:#EAF1F8;--muted:#A9B9CA;--accent:#79B5E2;--accent2:#A9D4F2;
+    --danger:#F08C91;--gold:#E9C47D;
+  }
+  html{background:#0D1725}
+  body{
+    color:#EAF1F8;
+    background:
+      radial-gradient(ellipse at 8% 0%,#1C4264 0%,transparent 38%),
+      radial-gradient(ellipse at 95% 25%,#183C50 0%,transparent 40%),
+      linear-gradient(155deg,#101D2D 0%,#0D1725 58%,#14283A 100%);
+    background-attachment:fixed;
+  }
+  .brand,.brand span,.brand-check{color:#F3F8FC}
+  .header-actions .icon-btn{
+    background:#1B2D42;color:#EAF3FA;border:1px solid #38536D;
+    box-shadow:0 5px 16px #0004;
+  }
+  .header-actions .icon-btn.sync-connected{background:#326B8D;color:#fff;border-color:#4A86AA}
+  .header-actions .icon-btn.sync-disconnected{background:#884B56;color:#fff;border-color:#A96570}
+  h1,h2,.page-head h1,.section-title h2,.task-title,.item-title,
+  .empty strong,.modal h2,.modal-task{color:#EDF4FA}
+  .eyebrow,.sub,.task-number,.task-note,.hint,.bottom-row,.muted,
+  .add-box label,.item-note,.empty,.history-row small,.modal p,
+  .modal .eyebrow,footer{color:#A9B9CA}
+  #manageScreen .task-card{
+    background:#1A2B40!important;background-image:none!important;
+    border:1px solid #344C65;box-shadow:0 14px 30px #0004;
+  }
+  #manageScreen .task-title{color:#F1F6FB}
+  #manageScreen .task-note,#manageScreen .task-card .hint{color:#B9C9D8}
+  #manageScreen .complete-circle{background:#397FAE;color:#fff}
+  #manageScreen .list-card,#manageScreen .add-box,
+  #manageScreen .empty,#manageScreen .history-card{
+    background:#172538;border:1px solid #30445C;
+    box-shadow:0 8px 24px #0003;
+  }
+  #manageScreen .current-block{
+    background:#1A2B40;border:1px solid #344B63;
+  }
+  #manageScreen .block-heading,#manageScreen .block-heading strong,
+  #manageScreen .block-current-label{color:#E6F0F8}
+  #manageScreen .block-heading span{color:#A9B9CA}
+  #manageScreen .block-task{
+    background:#21364C!important;border:1px solid #3B5872!important;
+    color:#EDF4FA!important;box-shadow:none;
+  }
+  #manageScreen .block-task:nth-child(5n+1){background:#203C3C!important;border-color:#3C706A!important}
+  #manageScreen .block-task:nth-child(5n+2){background:#20394F!important;border-color:#47799D!important}
+  #manageScreen .block-task:nth-child(5n+3){background:#493B2B!important;border-color:#8D7047!important}
+  #manageScreen .block-task:nth-child(5n+4){background:#3B304B!important;border-color:#70598D!important}
+  #manageScreen .block-task:nth-child(5n){background:#472F40!important;border-color:#89556F!important}
+  #manageScreen .block-task.is-active{
+    background:#244A66!important;border:2px solid #80BCE6!important;color:#fff!important;
+  }
+  #manageScreen .block-task.is-done,
+  #manageScreen .block-task.is-done:nth-child(n){
+    background:#29343D!important;border:1.5px solid #46545E!important;
+    color:#AAB6BF!important;
+  }
+  #manageScreen .block-task.is-removed{
+    background:#252E38!important;border-color:#46515D!important;color:#A5B0BA!important;
+  }
+  #manageScreen .block-task-number,
+  #manageScreen .block-task:nth-child(n) .block-task-number{
+    background:#38536B!important;color:#F1F6FB!important;
+  }
+  #manageScreen .block-task.is-done .block-task-number{background:#596873!important}
+  #manageScreen .block-task-status{color:#A8D8B8}
+  #manageScreen .block-task.is-done .block-task-title,
+  #manageScreen .block-task.is-done .block-task-status,
+  #manageScreen .block-task.is-done .block-current-label,
+  #manageScreen .block-task.is-done .block-task-note{color:#AAB6BF!important}
+  #manageScreen .queue-item{border-bottom-color:#30445C}
+  #manageScreen .queue-item .position{background:#2B4259;color:#C5E3F8}
+  #manageScreen .queue-item .item-title{color:#EDF4FA}
+  #manageScreen .queue-item .item-note{color:#A9B9CA}
+  #manageScreen .queue-item .mini,
+  #manageScreen .block-task-actions .mini{
+    background:#263B51;color:#E5F0F8;border:1px solid #405A72;
+  }
+  #manageScreen .queue-more,
+  #manageScreen .queue-block-more{
+    background:#1A2B40;border:1px solid #344B63;
+  }
+  #manageScreen .queue-more summary,
+  #manageScreen .queue-block-more summary{color:#DCECF8}
+  #manageScreen .completed-dropdown{
+    background:#172538;border:1px solid #30445C;box-shadow:0 8px 24px #0003;
+  }
+  #manageScreen .completed-dropdown summary{color:#EDF4FA}
+  #manageScreen .completed-dropdown summary::after{color:#A9C5DA}
+  #manageScreen .completed-dropdown .list-card{border-top-color:#30445C}
+  input[type=text],textarea,#manageScreen input[type=text],#manageScreen textarea{
+    background:#101D2D;color:#EDF4FA;border-color:#3A526B;
+  }
+  input::placeholder,textarea::placeholder{color:#91A5B9}
+  .primary,#manageScreen .primary{
+    background:#397FAE;border-color:#397FAE;color:#fff;box-shadow:0 5px 13px #0003;
+  }
+  .secondary,.danger-btn{
+    background:#203349;color:#EAF1F8;border-color:#3A526B;
+  }
+  .danger-btn{color:#F09AA0}
+  .modal-backdrop{background:#030914C9}
+  .modal{background:#1A2B40;border-color:#3A526B;box-shadow:0 25px 70px #0009}
+  .modal h2,.modal-task{color:#EDF4FA}
+  .modal p{color:#B3C2D0}
+  .toast{background:#D9EAF5;color:#17344A}
+  .progress{background:#30445C}
+  .progress>span{background:#A9D4F2}
+  button:focus-visible,input:focus-visible{outline-color:#9BD3F4}
+}
+
 </style>
 </head>
 <body>
@@ -1053,7 +1172,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 70)";
+          status.textContent = "Atualizado às " + time + " (v. 71)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
