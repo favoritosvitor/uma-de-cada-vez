@@ -101,7 +101,7 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
 .study-day-date{font-size:10px;font-weight:800;white-space:nowrap}
 .study-day-time{font-size:11px;font-weight:750;color:inherit;text-align:center;overflow-wrap:anywhere}
 .study-day.study-zero{background:#17212B;border-color:#17212B;color:#FFFFFF}
-.study-day.study-low{background:#F9D8D8;border-color:#E8BFC0;color:#542B31}
+.study-day.study-low{background:#FCE6E6;border-color:#F0D1D1;color:#542B31}
 .study-day.study-mid{background:#C1E6C8;border-color:#A6D9B0;color:#173F27}
 .study-day.study-high{background:#34C759;border-color:#22A447;color:#103B20}
 .study-day.today{outline:2px solid #58748D;outline-offset:1px}
@@ -1296,9 +1296,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "(v. 90 - " + time + ")";
+          status.textContent = "(v. 91 - " + time + ")";
         } else {
-          status.textContent = "(v. 90)";
+          status.textContent = "(v. 91)";
         }
       }
       const checkForUpdate = () => {
