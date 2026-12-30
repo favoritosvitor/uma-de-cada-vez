@@ -806,11 +806,17 @@ html{background:#4B9DE5}
   }
   function editStudyDay(key){
     const old=state.studyLog&&state.studyLog[key];
-    const answer=prompt("Tempo de estudo em minutos. Ex.: 150 = 2h30. Deixe vazio para apagar.",old?String(old.minutes):"");
+    const answer=prompt("Tempo estudado. Exemplos: 2h30, 2:30 ou 150 (minutos). Deixe vazio para apagar.",old?studyDuration(old.minutes):"");
     if(answer===null)return;
     if(!answer.trim()){delete state.studyLog[key];save();renderStudyCalendar();return;}
-    const minutes=Number(answer.trim());
-    if(!Number.isInteger(minutes)||minutes<1||minutes>1440){showToast("Informe minutos inteiros entre 1 e 1440.");return;}
+    const value=answer.trim().toLowerCase();
+    let minutes=NaN;
+    const hm=value.match(/^(\d{1,2})\s*h\s*(\d{1,2})?$/);
+    const clock=value.match(/^(\d{1,2}):(\d{2})$/);
+    if(hm)minutes=Number(hm[1])*60+Number(hm[2]||0);
+    else if(clock)minutes=Number(clock[1])*60+Number(clock[2]);
+    else if(/^\d+$/.test(value))minutes=Number(value);
+    if(!Number.isInteger(minutes)||minutes<1||minutes>1440||(clock&&Number(clock[2])>59)||(hm&&Number(hm[2]||0)>59)){showToast("Use, por exemplo, 2h30, 2:30 ou 150 minutos.");return;}
     state.studyLog=state.studyLog||{};
     state.studyLog[key]={minutes,updatedAt:new Date().toISOString()};
     save();renderStudyCalendar();
@@ -1186,7 +1192,7 @@ html{background:#4B9DE5}
         if(!data || !Array.isArray(data.queue) || !Array.isArray(data.done) || (data.active!==null && typeof data.active!=="object")) throw new Error();
         if(!confirm("Importar este backup substituirá a fila e o histórico atuais. Continuar?")) return;
         const importedDeleted=Array.isArray(data.deleted)?data.deleted:[];
-        state={active:data.active||null,queue:data.queue,done:data.done,deleted:[...new Set([...(state.deleted||[]),...importedDeleted])]};
+        state={active:data.active||null,queue:data.queue,done:data.done,deleted:[...new Set([...(state.deleted||[]),...importedDeleted])],studyLog:data.studyLog&&typeof data.studyLog==="object"?data.studyLog:(state.studyLog||{})};
         const merged=mergeStates(state,fresh()); state=merged; promoteNext(); save(); render(); showToast("Backup importado.");
       }catch(e){showToast("Arquivo inválido ou incompatível.");}
       $("importFile").value="";
