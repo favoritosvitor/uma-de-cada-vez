@@ -1064,7 +1064,7 @@ html{background:#4B9DE5}
             ${task&&task.note?`<div class="item-note">${escapeHtml(task.note)}</div>`:""}
           </div>
           <div class="item-actions">
-            ${locked?'<span class="mini" aria-label="Tarefa bloqueada" title="Bloqueada até a liberação do bloco">🔒</span>':task?`<button class="mini" data-run="${escapeHtml(id)}" aria-label="Executar tarefa" title="Executar">▶</button><button class="mini" data-edit="${escapeHtml(id)}" aria-label="Editar tarefa" title="Editar">✎</button><button class="mini" data-remove="${escapeHtml(id)}" aria-label="Remover tarefa" title="Remover">×</button>`:""}
+            ${locked?'<span class="mini" aria-label="Tarefa bloqueada" title="Bloco futuro">🔒</span>':""}${task?`${locked?"":'<button class="mini" data-run="'+escapeHtml(id)+'" aria-label="Executar tarefa" title="Executar">▶</button>'}<button class="mini" data-edit="${escapeHtml(id)}" aria-label="Editar tarefa" title="Editar">✎</button><button class="mini" data-remove="${escapeHtml(id)}" aria-label="Remover tarefa" title="Remover">×</button>`:""}
           </div>
         </div>`;
     };
