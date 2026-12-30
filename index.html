@@ -663,7 +663,7 @@ html{background:#4B9DE5}
   function sameState(a,b){ return JSON.stringify(a)===JSON.stringify(b); }
   function mergeStates(local, remote){
     ensureLedger(local); ensureLedger(remote);
-    const ledger=[...new Set([...(local.ledger||[]),...(remote.ledger||[])])];
+    const ledger=[...new Set([...(remote.ledger||[]),...(local.ledger||[])])];
     const deleted=new Set([...(local.deleted||[]),...(remote.deleted||[])]);
     const completedIds=[...new Set([...(local.completedIds||[]),...(remote.completedIds||[]),...(local.done||[]).map(t=>t.id),...(remote.done||[]).map(t=>t.id)].filter(Boolean))];
     const fulfilled=new Set([...completedIds,...deleted]);
