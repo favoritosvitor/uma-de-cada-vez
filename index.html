@@ -943,68 +943,71 @@ html{background:#4B9DE5}
   }
   function taskEmoji(task){
     const raw=String((task&&task.title)||"")+" "+String((task&&task.note)||"");
-    const text=raw.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-    const personalCare=[
-      [/\b(fazer a barba|barbear|aparar a barba|raspar a barba|barba)\b/,"🧔"],
-      [/\b(fazer o bigode|aparar o bigode|bigode)\b/,"🥸"],
-      [/\b(cortar o cabelo|corte de cabelo|cabeleireiro|barbeiro)\b/,"💇"],
-      [/\b(lamina de barbear|aparelho de barbear)\b/,"🪒"],
-      [/\b(escovar os dentes|fio dental|higiene bucal)\b/,"🪥"],
-      [/\b(lavar o cabelo|shampoo|condicionador)\b/,"🧴"],
-      [/\b(tomar banho|banho)\b/,"🚿"],
-      [/\b(cortar as unhas|cortar unha|cortar unhas|aparar as unhas|aparar unha|aparar unhas)\b/,"✂️"],
-      [/\b(fazer as unhas|manicure|pedicure|esmalte)\b/,"💅"]
-    ];
-    for(const [pattern,emoji] of personalCare){if(pattern.test(text)) return emoji;}
+    const text=raw.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
     const rules=[
-      [/\b(conta de luz|energia eletrica|lampada)\b/,"💡"],[/\b(conta de agua|torneira|vazamento|chuveiro)\b/,"🚿"],
-      [/\b(passaporte|rg|identidade|cpf)\b/,"🪪"],[/\b(cnh|carteira de motorista)\b/,"🚘"],
-      [/\b(wifi|internet|roteador|modem)\b/,"📶"],[/\b(senha|login|autenticacao)\b/,"🔐"],
-      [/\b(backup|copia de seguranca)\b/,"🗄️"],[/\b(planilha|excel|google sheets)\b/,"📊"],
-      [/\b(pdf|contrato|declaracao|certidao|documento)\b/,"📄"],[/\b(email|e-mail)\b/,"✉️"],
-      [/\b(whatsapp|telegram|mensagem)\b/,"💬"],[/\b(ligar|telefonar|telefonema)\b/,"📞"],
-      [/\b(videochamada|reuniao online|zoom|meet)\b/,"🖥️"],[/\b(boleto|fatura|pix|cartao|transferencia|pagar)\b/,"💳"],
-      [/\b(imposto de renda|irpf)\b/,"🧾"],[/\b(banco|agencia bancaria)\b/,"🏦"],
-      [/\b(supermercado|mercado|feira)\b/,"🛒"],[/\b(farmacia|remedio|medicamento)\b/,"💊"],
-      [/\b(padaria|pao)\b/,"🥖"],[/\b(cafe|cafeteira)\b/,"☕"],[/\barroz\b/,"🍚"],[/\bfeijao\b/,"🫘"],
-      [/\bpizza\b/,"🍕"],[/\b(bolo|aniversario)\b/,"🎂"],[/\bbanana\b/,"🍌"],[/\bmaca\b/,"🍎"],
-      [/\blaranja\b/,"🍊"],[/\bmorango\b/,"🍓"],[/\buva\b/,"🍇"],[/\bmanga\b/,"🥭"],
-      [/\b(louca|pratos|pia)\b/,"🍽️"],[/\b(roupa|lavar roupa|maquina de lavar)\b/,"🧺"],
-      [/\b(passar roupa|ferro de passar)\b/,"👔"],[/\b(aspirador|aspirar)\b/,"🧹"],
-      [/\b(limpar|faxina|esfregar)\b/,"🧽"],[/\b(lixo|reciclagem)\b/,"🗑️"],
-      [/\b(cama|lencol|arrumar a cama)\b/,"🛏️"],[/\b(banheiro|vaso sanitario)\b/,"🚽"],
-      [/\b(dentista|dente|odontolog)\b/,"🦷"],[/\b(exame de sangue|coletar sangue|laboratorio)\b/,"🧪"],
-      [/\b(oculos|oftalmologista|visao)\b/,"👓"],[/\b(vacina|vacinacao)\b/,"💉"],
-      [/\b(consulta|medico|clinica|hospital)\b/,"🩺"],[/\b(academia|musculacao|halter|peso)\b/,"🏋️"],
-      [/\b(correr|corrida)\b/,"🏃"],[/\b(caminhada|caminhar|trilha)\b/,"🥾"],
-      [/\b(bicicleta|bike|pedalar)\b/,"🚲"],[/\b(nadar|natacao|piscina)\b/,"🏊"],
-      [/\bfutebol\b/,"⚽"],[/\b(yoga|meditacao)\b/,"🧘"],
-      [/\b(livro|leitura|ler)\b/,"📖"],[/\b(estudar|estudo|prova|revisar|apostila|aula)\b/,"📚"],
-      [/\b(escrever|redigir|texto|anotacao)\b/,"✍️"],[/\b(pesquisar|pesquisa)\b/,"🔎"],
-      [/\b(curriculo|entrevista|emprego|escritorio)\b/,"💼"],[/\b(reuniao|apresentacao|palestra)\b/,"🗣️"],
-      [/\b(projeto|planejamento|cronograma)\b/,"🗂️"],[/\b(computador|notebook|pc|windows|linux|ipad|iphone)\b/,"💻"],
-      [/\b(instalar|configurar|atualizar|consertar|reparar)\b/,"🛠️"],
-      [/\b(foto|fotografia|camera)\b/,"📷"],[/\b(desenhar|pintar|pintura|arte)\b/,"🎨"],
-      [/\b(violao|guitarra)\b/,"🎸"],[/\b(piano|teclado musical)\b/,"🎹"],[/\b(musica|cantar|playlist)\b/,"🎵"],
-      [/\b(cachorro|cao)\b/,"🐕"],[/\bgato\b/,"🐈"],[/\b(veterinario|pet)\b/,"🐾"],
-      [/\b(planta|jardim|horta|regar)\b/,"🪴"],[/\b(flor|flores)\b/,"💐"],
-      [/\b(carro|automovel|mecanico|oficina|pneu)\b/,"🚗"],[/\b(abastecer|posto de gasolina|combustivel)\b/,"⛽"],
-      [/\b(onibus|metro|trem)\b/,"🚆"],[/\b(aviao|voo|passagem aerea|aeroporto)\b/,"✈️"],
-      [/\b(viagem|viajar|hotel|mala|hospedagem)\b/,"🧳"],[/\b(praia|mar|oceano)\b/,"🏖️"],
-      [/\b(presente|embrulho)\b/,"🎁"],[/\b(festa|comemoracao)\b/,"🎉"],
-      [/\b(casamento|alianca)\b/,"💍"],[/\b(igreja|oracao|culto|biblia)\b/,"🙏"],
-      [/\b(reservar|agendar|marcar horario)\b/,"📅"]
+      // Cuidados pessoais: correspondências específicas antes das mais amplas.
+      [/\\b(fazer a barba|barbear|aparar a barba|raspar a barba|barba)\\b/,"🧔"],
+      [/\\b(fazer o bigode|aparar o bigode|bigode)\\b/,"🥸"],
+      [/\\b(cortar o cabelo|corte de cabelo|cabeleireiro|barbeiro)\\b/,"💇"],
+      [/\\b(lamina de barbear|aparelho de barbear)\\b/,"🪒"],
+      [/\\b(escovar os dentes|fio dental|higiene bucal)\\b/,"🪥"],
+      [/\\b(lavar o cabelo|shampoo|condicionador)\\b/,"🧴"],
+      [/\\b(tomar banho|banho)\\b/,"🚿"],
+      [/\\b(cortar as unhas|cortar unha|cortar unhas|aparar as unhas|aparar unha|aparar unhas)\\b/,"✂️"],
+      [/\\b(fazer as unhas|manicure|pedicure|esmalte)\\b/,"💅"],
+
+      // Atividade física: não exigir que a tarefa mencione academia ou modalidade.
+      [/\\b(atividade fisica|exercicio fisico|exercicios fisicos|exercitar|treino|treinar|ginastica|alongamento|alongar)\\b/,"🏃"],
+      [/\\b(academia|musculacao|halter|levantamento de peso)\\b/,"🏋️"],
+      [/\\b(correr|corrida|caminhada|caminhar|trilha)\\b/,"🥾"],
+      [/\\b(bicicleta|bike|pedalar|ciclismo)\\b/,"🚲"],
+      [/\\b(nadar|natacao|piscina)\\b/,"🏊"],
+      [/\\bfutebol\\b/,"⚽"],
+      [/\\b(yoga|meditacao)\\b/,"🧘"],
+
+      // Casa, objetos e serviços.
+      [/\\b(conta de luz|energia eletrica|lampada)\\b/,"💡"],[/\\b(conta de agua|torneira|vazamento|chuveiro)\\b/,"🚿"],
+      [/\\b(passaporte|rg|identidade|cpf)\\b/,"🪪"],[/\\b(cnh|carteira de motorista)\\b/,"🚘"],
+      [/\\b(wifi|internet|roteador|modem)\\b/,"📶"],[/\\b(senha|login|autenticacao)\\b/,"🔐"],
+      [/\\b(backup|copia de seguranca)\\b/,"🗄️"],[/\\b(planilha|excel|google sheets)\\b/,"📊"],
+      [/\\b(pdf|contrato|declaracao|certidao|documento)\\b/,"📄"],[/\\b(email|e-mail)\\b/,"✉️"],
+      [/\\b(whatsapp|telegram|mensagem)\\b/,"💬"],[/\\b(ligar|telefonar|telefonema)\\b/,"📞"],
+      [/\\b(videochamada|reuniao online|zoom|meet)\\b/,"🖥️"],[/\\b(boleto|fatura|pix|cartao|transferencia|pagar)\\b/,"💳"],
+      [/\\b(imposto de renda|irpf)\\b/,"🧾"],[/\\b(banco|agencia bancaria)\\b/,"🏦"],
+      [/\\b(supermercado|mercado|feira)\\b/,"🛒"],[/\\b(farmacia|remedio|medicamento)\\b/,"💊"],
+      [/\\b(padaria|pao)\\b/,"🥖"],[/\\b(cafe|cafeteira)\\b/,"☕"],[/\\barroz\\b/,"🍚"],[/\\bfeijao\\b/,"🫘"],
+      [/\\bpizza\\b/,"🍕"],[/\\b(bolo|aniversario)\\b/,"🎂"],[/\\bbanana\\b/,"🍌"],[/\\bmaca\\b/,"🍎"],
+      [/\\blaranja\\b/,"🍊"],[/\\bmorango\\b/,"🍓"],[/\\buva\\b/,"🍇"],[/\\bmanga\\b/,"🥭"],
+      [/\\b(louca|pratos|pia)\\b/,"🍽️"],[/\\b(roupa|lavar roupa|maquina de lavar)\\b/,"🧺"],
+      [/\\b(passar roupa|ferro de passar)\\b/,"👔"],[/\\b(aspirador|aspirar)\\b/,"🧹"],
+      [/\\b(limpar|faxina|esfregar)\\b/,"🧽"],[/\\b(lixo|reciclagem)\\b/,"🗑️"],
+      [/\\b(cama|lencol|arrumar a cama)\\b/,"🛏️"],[/\\b(banheiro|vaso sanitario)\\b/,"🚽"],
+      [/\\b(dentista|dente|odontolog)\\b/,"🦷"],[/\\b(exame de sangue|coletar sangue|laboratorio)\\b/,"🧪"],
+      [/\\b(oculos|oftalmologista|visao)\\b/,"👓"],[/\\b(vacina|vacinacao)\\b/,"💉"],
+      [/\\b(consulta|medico|clinica|hospital)\\b/,"🩺"],
+
+      // Estudo, trabalho e tecnologia.
+      [/\\b(livro|leitura|ler)\\b/,"📖"],[/\\b(estudar|estudo|prova|revisar|apostila|aula)\\b/,"📚"],
+      [/\\b(escrever|redigir|texto|anotacao)\\b/,"✍️"],[/\\b(pesquisar|pesquisa)\\b/,"🔎"],
+      [/\\b(curriculo|entrevista|emprego|escritorio)\\b/,"💼"],[/\\b(reuniao|apresentacao|palestra)\\b/,"🗣️"],
+      [/\\b(projeto|planejamento|cronograma)\\b/,"🗂️"],[/\\b(computador|notebook|pc|windows|linux|ipad|iphone)\\b/,"💻"],
+      [/\\b(instalar|configurar|atualizar|consertar|reparar)\\b/,"🛠️"],
+      [/\\b(foto|fotografia|camera)\\b/,"📷"],[/\\b(desenhar|pintar|pintura|arte)\\b/,"🎨"],
+      [/\\b(violao|guitarra)\\b/,"🎸"],[/\\b(piano|teclado musical)\\b/,"🎹"],[/\\b(musica|cantar|playlist)\\b/,"🎵"],
+
+      // Animais, natureza, transporte e eventos.
+      [/\\b(cachorro|cao)\\b/,"🐕"],[/\\bgato\\b/,"🐈"],[/\\b(veterinario|pet)\\b/,"🐾"],
+      [/\\b(planta|jardim|horta|regar)\\b/,"🪴"],[/\\b(flor|flores)\\b/,"💐"],
+      [/\\b(carro|automovel|mecanico|oficina|pneu)\\b/,"🚗"],[/\\b(abastecer|posto de gasolina|combustivel)\\b/,"⛽"],
+      [/\\b(onibus|metro|trem)\\b/,"🚆"],[/\\b(aviao|voo|passagem aerea|aeroporto)\\b/,"✈️"],
+      [/\\b(viagem|viajar|hotel|mala|hospedagem)\\b/,"🧳"],[/\\b(praia|mar|oceano)\\b/,"🏖️"],
+      [/\\b(presente|embrulho)\\b/,"🎁"],[/\\b(festa|comemoracao)\\b/,"🎉"],
+      [/\\b(casamento|alianca)\\b/,"💍"],[/\\b(igreja|oracao|culto|biblia)\\b/,"🙏"],
+      [/\\b(reservar|agendar|marcar horario)\\b/,"📅"]
     ];
     for(const [pattern,emoji] of rules){if(pattern.test(text)) return emoji;}
-    if(/\b(ler|estudar|revisar|pesquisar)\b/.test(text)) return "📖";
-    if(/\b(escrever|preencher|redigir)\b/.test(text)) return "✍️";
-    if(/\b(limpar|lavar|varrer)\b/.test(text)) return "🧽";
-    if(/\b(consertar|montar|instalar|configurar)\b/.test(text)) return "🛠️";
-    if(/\b(comprar|buscar|retirar)\b/.test(text)) return "🛍️";
-    if(/\b(pagar|quitar)\b/.test(text)) return "💳";
-    if(/\b(ligar|telefonar|responder|avisar)\b/.test(text)) return "📞";
-    if(/\b(enviar|entregar|protocolar)\b/.test(text)) return "📤";
-    return "📝";
+    // Sem correspondência confiável: não exibir emoji é melhor que inventar um.
+    return "";
   }
   function renderManageCurrent(){
     const area=$("manageCurrentArea");
@@ -1012,7 +1015,7 @@ html{background:#4B9DE5}
       area.innerHTML=`
         <div class="task-card">
           <div class="task-title">${escapeHtml(state.active.title)}</div>
-          <div class="task-emoji" aria-hidden="true">${taskEmoji(state.active)}</div>
+          ${taskEmoji(state.active)?`<div class="task-emoji" aria-hidden="true">${taskEmoji(state.active)}</div>`:""}
           ${state.active.note?`<div class="task-note">${escapeHtml(state.active.note)}</div>`:""}
           <button class="complete-circle" id="manageCompleteBtn" type="button" aria-label="Marcar tarefa como concluída" title="Marcar como concluída">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -1172,7 +1175,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 71)";
+          status.textContent = "Atualizado às " + time + " (v. 72)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
