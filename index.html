@@ -661,7 +661,7 @@ html{background:#4B9DE5}
     },700);
   }
   function sameState(a,b){ return JSON.stringify(a)===JSON.stringify(b); }
-  function mergeStates(local, remote){
+  function mergeStates(local, remote, preferLocal=false){
     ensureLedger(local); ensureLedger(remote);
     const ledger=[...new Set([...(remote.ledger||[]),...(local.ledger||[])])];
     const deleted=new Set([...(local.deleted||[]),...(remote.deleted||[])]);
@@ -674,7 +674,10 @@ html{background:#4B9DE5}
     const done=[...doneMap.values()].sort((a,b)=>String(b.completedAt||"").localeCompare(String(a.completedAt||"")));
     const doneIds=new Set(doneMap.keys());
     const tasks=new Map();
-    [remote.active,...(remote.queue||[]),local.active,...(local.queue||[])].forEach(task=>{
+    const remoteTasks=[remote.active,...(remote.queue||[])];
+    const localTasks=[local.active,...(local.queue||[])];
+    const orderedSources=preferLocal?[...localTasks,...remoteTasks]:[...remoteTasks,...localTasks];
+    orderedSources.forEach(task=>{
       if(!task||!task.id||fulfilled.has(task.id)||doneIds.has(task.id)) return;
       const existing=tasks.get(task.id);
       if(!existing){tasks.set(task.id,task);return;}
@@ -708,7 +711,7 @@ html{background:#4B9DE5}
     try{
       const remote=await fetchCloudState();
       if(remote && validState(remote.data)){
-        const merged=mergeStates(state,remote.data);
+        const merged=mergeStates(state,remote.data,true);
         if(!sameState(state,merged)){
           suppressSync=true; state=merged; localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); suppressSync=false; render();
         }
