@@ -812,7 +812,7 @@ html{background:#4B9DE5}
         const presets=[0,30,60,90,120,150,180,210,240];
         const selected=presets.includes(minutes)?String(minutes):"custom";
         const options=[
-          ["0","·"],["30","30min"],["60","1h"],["90","1h30"],["120","2h"],
+          ["0",""],["30","30min"],["60","1h"],["90","1h30"],["120","2h"],
           ["150","2h30"],["180","3h"],["210","3h30"],["240","4h"],
           ["custom",selected==="custom"?time:"Outro…"]
         ].map(([value,text])=>'<option value="'+value+'"'+(selected===value?' selected':'')+'>'+text+'</option>').join("");
@@ -825,17 +825,19 @@ html{background:#4B9DE5}
   function editStudyDay(key,choice){
     if(choice==="custom"){
       const old=state.studyLog&&state.studyLog[key];
-      const answer=prompt("Digite o tempo desejado. Exemplos: 2h15, 2:15 ou 135 (minutos). Deixe vazio para registrar zero.",old&&old.minutes>0?studyDuration(old.minutes):"");
+      const answer=prompt("Digite o tempo desejado. Exemplos: 45min, 2h15, 2:15 ou 135 (minutos). Deixe vazio para registrar zero.",old&&old.minutes>0?studyDuration(old.minutes):"");
       if(answer===null){renderStudyCalendar();return;}
       if(!answer.trim()){setStudyMinutes(key,0);return;}
       const value=answer.trim().toLowerCase();
       let minutes=NaN;
-      const hm=value.match(/^(\\d{1,2})\\s*h\\s*(\\d{1,2})?$/);
-      const clock=value.match(/^(\\d{1,2}):(\\d{2})$/);
+      const hm=value.match(/^(\d{1,2})\s*h\s*(\d{1,2})?$/);
+      const clock=value.match(/^(\d{1,2}):(\d{2})$/);
+      const min=value.match(/^(\d+)\s*(?:min|m|minutos?)$/);
       if(hm)minutes=Number(hm[1])*60+Number(hm[2]||0);
       else if(clock)minutes=Number(clock[1])*60+Number(clock[2]);
-      else if(/^\\d+$/.test(value))minutes=Number(value);
-      if(!Number.isInteger(minutes)||minutes<1||minutes>1440||(clock&&Number(clock[2])>59)||(hm&&Number(hm[2]||0)>59)){showToast("Use, por exemplo, 2h15, 2:15 ou 135 minutos.");renderStudyCalendar();return;}
+      else if(min)minutes=Number(min[1]);
+      else if(/^\d+$/.test(value))minutes=Number(value);
+      if(!Number.isInteger(minutes)||minutes<1||minutes>1440||(clock&&Number(clock[2])>59)||(hm&&Number(hm[2]||0)>59)){showToast("Use, por exemplo, 45min, 2h15, 2:15 ou 135 minutos.");renderStudyCalendar();return;}
       setStudyMinutes(key,minutes);return;
     }
     setStudyMinutes(key,Number(choice)||0);
@@ -1313,9 +1315,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "(v. 94 - " + time + ")";
+          status.textContent = "(v. 95 - " + time + ")";
         } else {
-          status.textContent = "(v. 94)";
+          status.textContent = "(v. 95)";
         }
       }
       const checkForUpdate = () => {
