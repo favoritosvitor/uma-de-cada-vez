@@ -554,7 +554,7 @@ html{background:#4B9DE5}
   const SYNC_CONFIG_KEY = "uma-de-cada-vez-supabase-config-v1";
   const SYNC_SESSION_KEY = "uma-de-cada-vez-supabase-session-v1";
   const $ = id => document.getElementById(id);
-  const fresh = () => ({active:null, queue:[], done:[], deleted:[], ledger:[]});
+  const fresh = () => ({active:null, queue:[], done:[], deleted:[], completedIds:[], ledger:[]});
   let state = load();
   let toastTimer;
   let syncTimer = null;
@@ -575,7 +575,7 @@ html{background:#4B9DE5}
       if(!raw) return fresh();
       const parsed = JSON.parse(raw);
       if(!parsed || !Array.isArray(parsed.queue) || !Array.isArray(parsed.done)) return fresh();
-      const loaded={active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[], ledger:Array.isArray(parsed.ledger)?parsed.ledger:[]};
+      const loaded={active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[], completedIds: Array.isArray(parsed.completedIds)?parsed.completedIds:parsed.done.map(t=>t&&t.id).filter(Boolean), ledger:Array.isArray(parsed.ledger)?parsed.ledger:[]};
       ensureLedger(loaded);
       return loaded;
     }catch(e){ return fresh(); }
@@ -594,7 +594,11 @@ html{background:#4B9DE5}
     return index<0?Number.MAX_SAFE_INTEGER:index;
   }
   function fulfilledIds(data){
-    return new Set([...(data.done||[]).map(t=>t.id),...(data.deleted||[])]);
+    // O registro de conclusão é permanente e independente do histórico visível.
+    // Migra estados antigos que ainda não possuem completedIds.
+    data.completedIds=Array.isArray(data.completedIds)?data.completedIds:[];
+    for(const task of data.done||[]) if(task&&task.id&&!data.completedIds.includes(task.id)) data.completedIds.push(task.id);
+    return new Set([...data.completedIds,...(data.done||[]).map(t=>t.id),...(data.deleted||[])]);
   }
   function currentBlockIds(data){
     ensureLedger(data);
@@ -661,6 +665,8 @@ html{background:#4B9DE5}
     ensureLedger(local); ensureLedger(remote);
     const ledger=[...new Set([...(local.ledger||[]),...(remote.ledger||[])])];
     const deleted=new Set([...(local.deleted||[]),...(remote.deleted||[])]);
+    const completedIds=[...new Set([...(local.completedIds||[]),...(remote.completedIds||[]),...(local.done||[]).map(t=>t.id),...(remote.done||[]).map(t=>t.id)].filter(Boolean))];
+    const fulfilled=new Set([...completedIds,...deleted]);
     const doneMap=new Map();
     [...(local.done||[]),...(remote.done||[])].forEach(task=>{
       if(task&&task.id&&!deleted.has(task.id)) doneMap.set(task.id,task);
@@ -669,13 +675,13 @@ html{background:#4B9DE5}
     const doneIds=new Set(doneMap.keys());
     const tasks=new Map();
     [local.active,...(local.queue||[]),remote.active,...(remote.queue||[])].forEach(task=>{
-      if(task&&task.id&&!doneIds.has(task.id)&&!deleted.has(task.id)&&!tasks.has(task.id)) tasks.set(task.id,task);
+      if(task&&task.id&&!fulfilled.has(task.id)&&!doneIds.has(task.id)&&!tasks.has(task.id)) tasks.set(task.id,task);
     });
     const ordered=[...tasks.values()].sort((a,b)=>ledger.indexOf(a.id)-ledger.indexOf(b.id));
     const preferred=local.active&&tasks.has(local.active.id)?local.active:(remote.active&&tasks.has(remote.active.id)?remote.active:null);
     const active=preferred||null;
     const queue=ordered.filter(task=>!active||task.id!==active.id);
-    const merged={active,queue,done,deleted:[...deleted],ledger};
+    const merged={active,queue,done,deleted:[...deleted],completedIds,ledger};
     promoteNextFor(merged);
     return merged;
   }
@@ -913,6 +919,8 @@ html{background:#4B9DE5}
   function completeCurrent(){
     if(!state.active) return;
     const completed={...state.active,completedAt:new Date().toISOString()};
+    state.completedIds=Array.isArray(state.completedIds)?state.completedIds:[];
+    if(completed.id&&!state.completedIds.includes(completed.id)) state.completedIds.push(completed.id);
     state.done.unshift(completed); state.active=null; promoteNext();
     save(); closeModal(); render();
     if(state.active) showToast("Registrada! A próxima tarefa foi liberada.");
