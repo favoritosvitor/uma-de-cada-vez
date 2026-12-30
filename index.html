@@ -806,9 +806,9 @@ html{background:#4B9DE5}
   }
   function editStudyDay(key){
     const old=state.studyLog&&state.studyLog[key];
-    const answer=prompt("Tempo estudado. Exemplos: 2h30, 2:30 ou 150 (minutos). Deixe vazio para apagar.",old?studyDuration(old.minutes):"");
+    const answer=prompt("Tempo estudado. Exemplos: 2h30, 2:30 ou 150 (minutos). Deixe vazio para apagar.",old&&old.minutes>0?studyDuration(old.minutes):"");
     if(answer===null)return;
-    if(!answer.trim()){delete state.studyLog[key];save();renderStudyCalendar();return;}
+    if(!answer.trim()){state.studyLog=state.studyLog||{};state.studyLog[key]={minutes:0,updatedAt:new Date().toISOString()};save();renderStudyCalendar();return;}
     const value=answer.trim().toLowerCase();
     let minutes=NaN;
     const hm=value.match(/^(\d{1,2})\s*h\s*(\d{1,2})?$/);
