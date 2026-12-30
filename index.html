@@ -451,6 +451,13 @@ html{background:#4B9DE5}
   button:focus-visible,input:focus-visible{outline-color:#9BD3F4}
 }
 
+
+/* Separação visual entre os blocos futuros dentro da fila recolhida */
+#manageScreen .queue-future-group{margin-top:16px;padding-top:10px;border-top:2px solid #D7E2EB}
+#manageScreen .queue-future-group.first{margin-top:0;padding-top:0;border-top:0}
+@media(prefers-color-scheme:dark){
+  #manageScreen .queue-future-group{border-top-color:#40566D}
+}
 </style>
 </head>
 <body>
@@ -1066,7 +1073,7 @@ html{background:#4B9DE5}
     const futureHtml=futureIds.length?`
       <details class="queue-more queue-block-more">
         <summary>${futureIds.length} tarefa${futureIds.length===1?"":"s"}</summary>
-        <div class="queue-more-list">${futureIds.map(makeRow).join("")}</div>
+        <div class="queue-more-list">${futureBlocks.map(([,ids],index)=>'<div class="queue-future-group'+(index===0?" first":"")+'">'+ids.map(makeRow).join("")+'</div>').join("")}</div>
       </details>`:"";
     list.innerHTML=(currentRows||'<div class="empty"><strong>Nenhuma tarefa pendente neste bloco</strong></div>')+futureHtml;
     list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
@@ -1175,7 +1182,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "Atualizado às " + time + " (v. 72)";
+          status.textContent = "Atualizado às " + time + " (v. 73)";
         } else {
           status.textContent = "Aguardando primeira atualização";
         }
