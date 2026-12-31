@@ -537,6 +537,16 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 @keyframes task-copy-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.screen.active,.task-title,.task-note{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+
+.study-chart{margin:18px 0 24px;padding:16px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.study-chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 3px 12px}
+.study-chart-head h2{font-size:16px;margin:0}
+.study-chart-head span{font-size:11px;color:var(--muted)}
+.study-chart-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px}
+.study-chart svg{display:block;width:100%;min-width:540px;height:auto;overflow:visible}
+.study-chart-empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:13px}
+.study-chart-legend{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin:8px 4px 0}
+
 </style>
 </head>
 <body>
@@ -587,6 +597,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 <section id="studyScreen" class="screen">
   <div class="page-head"><h1>Estudos de Medicina</h1></div>
   <div id="studyCalendar"></div>
+  <section id="studyChart" class="study-chart" aria-label="Gráfico do tempo diário de estudo"></section>
 </section>
 <section id="gymScreen" class="screen">
   <div class="page-head"><h1>Academia</h1></div>
@@ -903,6 +914,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
       return '<section class="study-month"><div class="study-calendar">'+weekdays.map(x=>'<div class="study-weekday">'+x+'</div>').join("")+cells.join("")+'</div></section>';
     }).join("");
     root.querySelectorAll("[data-study-date]").forEach(select=>select.addEventListener("change",()=>editStudyDay(select.dataset.studyDate,select.value)));
+    renderStudyChart();
   }
   function editStudyDay(key,choice){
     if(choice==="custom"){
@@ -928,6 +940,21 @@ button:hover:not(:disabled){filter:brightness(1.09)}
     state.studyLog=state.studyLog||{};
     state.studyLog[key]={minutes,updatedAt:new Date().toISOString()};
     save();renderStudyCalendar();
+  }
+  function renderStudyChart(){
+    const root=$("studyChart");if(!root)return;
+    const dates=[];
+    for(let day=28;day<=31;day++)dates.push({key:"2026-12-"+String(day).padStart(2,"0"),label:String(day)+"/12"});
+    for(let day=1;day<=31;day++)dates.push({key:"2027-01-"+String(day).padStart(2,"0"),label:String(day)+"/01"});
+    const values=dates.map(d=>({...d,minutes:Math.max(0,Number(state.studyLog&&state.studyLog[d.key]&&state.studyLog[d.key].minutes)||0)}));
+    const total=values.reduce((sum,d)=>sum+d.minutes,0);
+    if(!total){root.innerHTML='<div class="study-chart-head"><h2>Tempo de estudo por dia</h2><span>Dez/2026 · Jan/2027</span></div><div class="study-chart-empty">Quando você registrar seus estudos no calendário, o gráfico mostrará sua evolução diária aqui.</div>';return;}
+    const max=Math.max(240,Math.ceil(Math.max(...values.map(d=>d.minutes))/60)*60);
+    const width=700,height=230,left=42,right=8,top=12,bottom=34,plotW=width-left-right,plotH=height-top-bottom;
+    const step=plotW/values.length,barW=Math.max(4,step*.62);
+    const grid=[0,.25,.5,.75,1].map(p=>{const y=top+plotH*(1-p),v=Math.round(max*p);return '<line x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'" stroke="#35465e" stroke-width="1" opacity=".65"/><text x="'+(left-7)+'" y="'+(y+4)+'" fill="#9eacc1" font-size="10" text-anchor="end">'+(v/60).toLocaleString("pt-BR")+'h</text>';}).join("");
+    const bars=values.map((d,i)=>{const h=d.minutes/max*plotH,x=left+i*step+(step-barW)/2,y=top+plotH-h,label=d.minutes?studyDuration(d.minutes):"Sem estudo registrado",fill=d.minutes?"#8ee3bd":"#35465e";const tick=(i%5===0||i===values.length-1)?'<text x="'+(x+barW/2)+'" y="'+(height-10)+'" fill="#9eacc1" font-size="10" text-anchor="middle">'+d.label+'</text>':"";return '<g><title>'+d.label+': '+label+'</title><rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+Math.max(0,h)+'" rx="3" fill="'+fill+'" opacity="'+(d.minutes?".95":".42")+'"/>'+tick+'</g>';}).join("");
+    root.innerHTML='<div class="study-chart-head"><h2>Tempo de estudo por dia</h2><span>Dez/2026 · Jan/2027</span></div><div class="study-chart-scroll"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Barras com os minutos estudados em cada dia">'+grid+bars+'</svg></div><div class="study-chart-legend"><span>Total registrado: '+studyDuration(total)+'</span><span>Detalhes ao tocar ou passar sobre as barras</span></div>';
   }
   function renderGymCalendar(){
     const root=$("gymCalendar");if(!root)return;
@@ -1425,7 +1452,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 132)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 133)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1450,7 +1477,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 132 - " + time + ")";
+        appVersionStatus.textContent = "(v. 133 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
