@@ -109,7 +109,7 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
 .study-day.study-mid{background:#A8DDB2;border-color:#8CCB99;color:#173F27}
 .study-day.study-high{background:#34C759;border-color:#22A447;color:#103B20}
 .study-day.today{outline:2px solid #58748D;outline-offset:1px}
-@media(max-width:380px){.study-calendar{gap:3px}.study-day{min-height:48px;padding:3px 1px}.study-day-date{font-size:9px}.study-day-time{font-size:10px}}
+@media(max-width:380px){.study-calendar{gap:3px}.study-day{min-height:38px;padding:2px 1px}.study-day-date{font-size:8px}.study-day-time{font-size:8px}}
 .gym-day-select{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:700 10px/1.2 system-ui,sans-serif;text-align:center;text-align-last:center;padding:4px 0;appearance:none;-webkit-appearance:none}
 .gym-day-select option{background:#fff;color:#173F27}
 .gym-day.gym-no{background:#17212B;border-color:#17212B;color:#fff}
@@ -486,14 +486,19 @@ html{background:#4B9DE5}
 /* Ajustes da página Academia e organização dos botões no cabeçalho */
 .gym-day.gym-no{background:#17212B!important;border-color:#17212B!important;color:#FFFFFF!important}
 .gym-day.gym-yes{background:#34C759!important;border-color:#22A447!important;color:#103B20!important}
-/* Contraste explícito do texto dos seletores no calendário da Academia,
-   inclusive no Safari/iOS, que pode aplicar preenchimento próprio a <select>. */
-.gym-day .gym-day-select{font-size:11px!important;font-weight:800!important;opacity:1!important}
+/* Redução de 20% nos quadrinhos dos calendários de Medicina e Academia. */
+.study-day{min-height:42px;padding:3px 2px;gap:2px}
+.study-day-date{font-size:8px}
+.study-day-time{font-size:9px}
+.study-day-select{font-size:7px;padding:2px 0}
+/* Camuflar Sim/Não pela mesma cor do fundo em todos os estados da Academia. */
+.gym-day .gym-day-select{font-size:9px!important;font-weight:800!important;opacity:1!important}
 .gym-day.gym-no .gym-day-select,
 .gym-day.gym-no .gym-day-select:focus{color:#17212B!important;-webkit-text-fill-color:#17212B!important}
 .gym-day.gym-yes .gym-day-select,
 .gym-day.gym-yes .gym-day-select:focus{color:#34C759!important;-webkit-text-fill-color:#34C759!important}
-.gym-day.gym-future .gym-day-select{color:#203747!important;-webkit-text-fill-color:#203747!important}
+.gym-day.gym-future .gym-day-select,
+.gym-day.gym-future .gym-day-select:focus{color:#E1E8EE!important;-webkit-text-fill-color:#E1E8EE!important}
 /* Os quatro botões começam na mesma altura; Sincronização ocupa só a largura do rótulo. */
 header{align-items:flex-start}
 .brand{display:flex;flex:0 0 auto;width:auto;max-width:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px}
@@ -1391,7 +1396,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 113)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 114)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
