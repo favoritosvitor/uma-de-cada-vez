@@ -1077,13 +1077,6 @@ html{background:#4B9DE5}
     save(); render();
     showToast(state.active?"Tarefa removida. A próxima foi liberada.":"Tarefa removida. Não há outras tarefas na fila.");
   }
-  function editTask(taskId){
-    const task=state.queue.find(t=>t.id===taskId); if(!task) return;
-    const title=prompt("Editar tarefa:",task.title); if(title===null) return;
-    if(!title.trim()){showToast("O título não pode ficar vazio.");return;}
-    const note=prompt("Observação (opcional):",task.note||""); if(note===null) return;
-    task.title=title.trim();task.note=note.trim();task.updatedAt=new Date().toISOString();save();render();showToast("Tarefa atualizada.");
-  }
   function formatDate(iso){
     if(!iso) return "";
     const d=new Date(iso); if(Number.isNaN(d.getTime())) return "";
@@ -1205,7 +1198,7 @@ html{background:#4B9DE5}
             ${task&&task.note?`<div class="item-note">${escapeHtml(task.note)}</div>`:""}
           </div>
           <div class="item-actions">
-            ${locked?'<span class="mini" aria-label="Tarefa bloqueada" title="Bloco futuro">🔒</span>':""}${task?`${locked?"":'<button class="mini" data-run="'+escapeHtml(id)+'" aria-label="Executar tarefa" title="Executar">▶</button>'}<button class="mini" data-edit="${escapeHtml(id)}" aria-label="Editar tarefa" title="Editar">✎</button><button class="mini" data-remove="${escapeHtml(id)}" aria-label="Remover tarefa" title="Remover">×</button>`:""}
+            ${locked?'<span class="mini" aria-label="Tarefa bloqueada" title="Bloco futuro">🔒</span>':""}${task?`${locked?"":'<button class="mini" data-run="'+escapeHtml(id)+'" aria-label="Executar tarefa" title="Executar">▶</button>'}<button class="mini" data-remove="${escapeHtml(id)}" aria-label="Remover tarefa" title="Remover">×</button>`:""}
           </div>
         </div>`;
     };
@@ -1226,7 +1219,6 @@ html{background:#4B9DE5}
       </details>`:"";
     list.innerHTML=(currentRows||'<div class="empty"><strong>Nenhuma tarefa pendente neste bloco</strong></div>')+futureHtml;
     list.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>selectTask(b.dataset.run)));
-    list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.edit)));
     list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.remove)));
     const removeCurrentBtn=$("removeCurrentBtn");
     if(removeCurrentBtn){removeCurrentBtn.disabled=!state.active;removeCurrentBtn.addEventListener("click",removeActiveTask);}
