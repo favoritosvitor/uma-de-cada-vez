@@ -1217,16 +1217,20 @@ header{align-items:flex-start}
     let changed=false;
     const tasks=[data.active,...(data.queue||[]),...(data.done||[])];
     for(const task of tasks){
-      if(!task||task.emoji) continue;
-      const localEmoji=taskEmoji(task);
-      if(localEmoji){task.emoji=localEmoji;changed=true;}
+      if(!task) continue;
+      const classified=taskEmoji(task);
+      const current=typeof task.emoji==="string"?task.emoji.trim():"";
+      // Recalcula sempre com o classificador local atual, em vez de deixar
+      // um valor antigo impedir que tarefas já cadastradas sejam reavaliadas.
+      const next=classified||"";
+      if(current!==next){task.emoji=next;changed=true;}
     }
     return changed;
   }
   function renderManageCurrent(){
     const area=$("manageCurrentArea");
     if(state.active){
-      const activeEmoji=state.active.emoji||taskEmoji(state.active);
+      const activeEmoji=taskEmoji(state.active)||"";
       area.innerHTML=`
         <div class="task-card">
           <div class="task-title">${escapeHtml(state.active.title)}</div>
@@ -1393,7 +1397,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 126)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 127)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1418,7 +1422,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 126 - " + time + ")";
+        appVersionStatus.textContent = "(v. 127 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
