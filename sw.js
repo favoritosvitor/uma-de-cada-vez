@@ -1,4 +1,4 @@
-const CACHE = "uma-de-cada-vez-v119";
+const CACHE = "uma-de-cada-vez-v120";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", event => {
