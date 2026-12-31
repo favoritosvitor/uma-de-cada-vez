@@ -481,6 +481,18 @@ html{background:#4B9DE5}
 @media(prefers-color-scheme:dark){
   #manageScreen .queue-future-group{border-top-color:#40566D}
 }
+
+
+/* Ajustes da página Academia e organização dos botões no cabeçalho */
+.gym-day.gym-no{background:#17212B!important;border-color:#17212B!important;color:#FFFFFF!important}
+.gym-day.gym-yes{background:#34C759!important;border-color:#22A447!important;color:#103B20!important}
+.gym-day.gym-no .gym-day-select{color:#FFFFFF!important}
+.gym-day.gym-yes .gym-day-select{color:#103B20!important}
+@media(max-width:430px){
+  .header-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
+  .header-actions .icon-btn{min-width:0;padding:7px 4px;font-size:clamp(10px,2.5vw,12px);white-space:normal;overflow-wrap:anywhere}
+  #gymPageBtn{grid-column:3;grid-row:2}
+}
 </style>
 </head>
 <body>
@@ -490,8 +502,8 @@ html{background:#4B9DE5}
   <div class="header-actions">
     <button class="icon-btn" id="tasksPageBtn" type="button">Tarefas</button>
     <button class="icon-btn" id="studyPageBtn" type="button">Estudos</button>
-    <button class="icon-btn" id="gymPageBtn" type="button">Academia</button>
     <button class="icon-btn" id="syncBtn" type="button">Sincronizar</button>
+    <button class="icon-btn" id="gymPageBtn" type="button">Academia</button>
   </div>
 </header>
 
@@ -1363,7 +1375,7 @@ html{background:#4B9DE5}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 107)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 108)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1388,7 +1400,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 107 - " + time + ")";
+        appVersionStatus.textContent = "(v. 108 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
