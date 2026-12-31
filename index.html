@@ -1322,6 +1322,10 @@ html{background:#4B9DE5}
 })();
 </script>
 <script>
+// A versão é exibida imediatamente, sem depender do Service Worker.
+const appVersionStatus = document.getElementById("appCheckStatus");
+if (appVersionStatus) appVersionStatus.textContent = "(v. 104)";
+
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
     let reloading = false;
@@ -1342,15 +1346,10 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     navigator.serviceWorker.addEventListener("controllerchange", reloadForUpdate);
     try {
       const registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
-      const status = document.getElementById("appCheckStatus");
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
-      if (status) {
-        if (lastInstalledAt) {
-          const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "(v. 103 - " + time + ")";
-        } else {
-          status.textContent = "(v. 103)";
-        }
+      if (appVersionStatus && lastInstalledAt) {
+        const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
+        appVersionStatus.textContent = "(v. 104 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
@@ -1370,7 +1369,10 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       });
       window.addEventListener("online", checkForUpdate);
       window.setInterval(checkForUpdate, 5 * 1000);
-    } catch (_) {}
+    } catch (error) {
+      // A versão já está visível mesmo se a verificação de atualização falhar.
+      console.warn("Falha ao verificar atualizações do aplicativo:", error);
+    }
   });
 }
 </script>
