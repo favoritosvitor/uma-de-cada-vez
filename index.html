@@ -600,10 +600,17 @@ html{background:#4B9DE5}
     }catch(e){ return fresh(); }
   }
   function ensureLedger(data){
-    data.ledger=Array.isArray(data.ledger)?data.ledger.slice():[];
-    const known=new Set(data.ledger);
+    data.deleted=Array.isArray(data.deleted)?data.deleted:[];
+    const deleted=new Set(data.deleted);
+    const unique=[];
+    const known=new Set();
+    (Array.isArray(data.ledger)?data.ledger:[]).forEach(taskId=>{
+      if(!taskId||deleted.has(taskId)||known.has(taskId))return;
+      known.add(taskId);unique.push(taskId);
+    });
+    data.ledger=unique;
     const missing=[data.active,...(data.queue||[]),...(data.done||[])]
-      .filter(t=>t&&t.id&&!known.has(t.id))
+      .filter(t=>t&&t.id&&!deleted.has(t.id)&&!known.has(t.id))
       .sort((a,b)=>(Date.parse(a.createdAt||"")||0)-(Date.parse(b.createdAt||"")||0)||String(a.id).localeCompare(String(b.id)));
     missing.forEach(t=>{data.ledger.push(t.id);known.add(t.id);});
     return data;
@@ -682,8 +689,10 @@ html{background:#4B9DE5}
   function sameState(a,b){ return JSON.stringify(a)===JSON.stringify(b); }
   function mergeStates(local, remote, preferLocal=false){
     ensureLedger(local); ensureLedger(remote);
-    const ledger=[...new Set([...(remote.ledger||[]),...(local.ledger||[])])];
     const deleted=new Set([...(local.deleted||[]),...(remote.deleted||[])]);
+    // Exclusões removem a posição do registro mestre. Assim, a fila é compactada
+    // e a primeira tarefa do bloco seguinte ocupa a vaga, em ordem estável.
+    const ledger=[...new Set([...(remote.ledger||[]),...(local.ledger||[])])].filter(id=>!deleted.has(id));
     const completedIds=[...new Set([...(local.completedIds||[]),...(remote.completedIds||[]),...(local.done||[]).map(t=>t.id),...(remote.done||[]).map(t=>t.id)].filter(Boolean))];
     const fulfilled=new Set([...completedIds,...deleted]);
     const doneMap=new Map();
@@ -1027,16 +1036,21 @@ html{background:#4B9DE5}
     if(!task || !confirm(`Remover "${task.title}" da fila? Essa tarefa não poderá ser recuperada pela sincronização.`)) return;
     state.deleted=Array.isArray(state.deleted)?state.deleted:[];
     state.deleted=[...new Set([...state.deleted,taskId])];
+    state.ledger=state.ledger.filter(id=>id!==taskId);
     state.queue=state.queue.filter(t=>t.id!==taskId);
-    save(); render(); showToast("Tarefa removida da fila.");
+    ensureLedger(state);sortPending(state);
+    save(); render(); showToast("Tarefa removida da fila. Os blocos foram reorganizados.");
   }
   function removeActiveTask(){
     const task=state.active;
     if(!task || !confirm(`Remover a tarefa atual "${task.title}"? A próxima tarefa será liberada. Essa ação não poderá ser desfeita pela sincronização.`)) return;
     state.deleted=Array.isArray(state.deleted)?state.deleted:[];
-    if(task.id) state.deleted=[...new Set([...state.deleted,task.id])];
+    if(task.id){
+      state.deleted=[...new Set([...state.deleted,task.id])];
+      state.ledger=state.ledger.filter(id=>id!==task.id);
+    }
     state.active=null;
-    promoteNext();
+    ensureLedger(state);promoteNext();
     save(); render();
     showToast(state.active?"Tarefa removida. A próxima foi liberada.":"Tarefa removida. Não há outras tarefas na fila.");
   }
@@ -1310,9 +1324,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "(v. 100 - " + time + ")";
+          status.textContent = "(v. 101 - " + time + ")";
         } else {
-          status.textContent = "(v. 100)";
+          status.textContent = "(v. 101)";
         }
       }
       const checkForUpdate = () => {
