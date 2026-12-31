@@ -1258,11 +1258,21 @@ header{align-items:flex-start}
   }
   let emojiClassificationBusy=false;
   async function classifyPendingTaskEmojis(){
-    if(emojiClassificationBusy||!syncConfig||!syncSession?.access_token||!navigator.onLine)return;
+    if(emojiClassificationBusy||!navigator.onLine)return;
+    if(!syncConfig||!syncSession){
+      console.info("Classificação de emoji aguardando conexão com a conta.");
+      return;
+    }
+    if(!syncSession.access_token){
+      setSyncStatus("Sincronização conectada, mas a sessão não contém token de acesso. Entre novamente na conta para habilitar os emojis.");
+      return;
+    }
     emojiClassificationBusy=true;
     try{
       if(ensureLocalTaskEmojis(state)) save();
       const tasks=[state.active,...state.queue,...state.done].filter(task=>task&&!task.emoji);
+      if(!tasks.length)return;
+      let classified=0;
       for(const candidate of tasks){
         const response=await authorizedFetch("/functions/v1/classify-task-emoji",{
           method:"POST",
@@ -1270,7 +1280,9 @@ header{align-items:flex-start}
         });
         const result=await response.json().catch(()=>({}));
         if(!response.ok||typeof result.emoji!=="string"||!result.emoji.trim()){
-          console.warn("Classificação de emoji não concluída:",result.error||response.status);
+          const detail=result.error||("HTTP "+response.status);
+          console.error("Classificação de emoji não concluída:",response.status,result);
+          setSyncStatus("Não foi possível gerar o emoji da tarefa: "+detail);
           break;
         }
         const target=[state.active,...state.queue,...state.done].find(task=>task&&task.id===candidate.id);
@@ -1278,10 +1290,13 @@ header{align-items:flex-start}
           target.emoji=result.emoji.trim();
           save();
           render();
+          classified++;
         }
       }
+      if(classified>0)setSyncStatus(classified+" emoji(s) de tarefa gerado(s) e salvo(s).");
     }catch(error){
-      console.warn("Não foi possível classificar os emojis pendentes:",error);
+      console.error("Falha na classificação de emojis:",error);
+      setSyncStatus("Falha ao chamar a classificação de emojis: "+(error?.message||String(error)));
     }finally{
       emojiClassificationBusy=false;
     }
@@ -1459,7 +1474,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 123)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 124)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1484,7 +1499,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 123 - " + time + ")";
+        appVersionStatus.textContent = "(v. 124 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
