@@ -948,13 +948,22 @@ button:hover:not(:disabled){filter:brightness(1.09)}
     for(let day=1;day<=31;day++)dates.push({key:"2027-01-"+String(day).padStart(2,"0"),label:String(day)+"/01"});
     const values=dates.map(d=>({...d,minutes:Math.max(0,Number(state.studyLog&&state.studyLog[d.key]&&state.studyLog[d.key].minutes)||0)}));
     const total=values.reduce((sum,d)=>sum+d.minutes,0);
-    if(!total){root.innerHTML='<div class="study-chart-head"><h2>Tempo de estudo por dia</h2><span>Dez/2026 · Jan/2027</span></div><div class="study-chart-empty">Quando você registrar seus estudos no calendário, o gráfico mostrará sua evolução diária aqui.</div>';return;}
-    const max=Math.max(240,Math.ceil(Math.max(...values.map(d=>d.minutes))/60)*60);
+    const head='<div class="study-chart-head"><h2>Tempo de estudo por dia</h2><span>Dez/2026 · Jan/2027</span></div>';
+    if(!total){root.innerHTML=head+'<div class="study-chart-empty">Quando você registrar seus estudos no calendário, os gráficos mostrarão sua evolução diária e acumulada aqui.</div>';return;}
     const width=700,height=230,left=42,right=8,top=12,bottom=34,plotW=width-left-right,plotH=height-top-bottom;
+    const max=Math.max(240,Math.ceil(Math.max(...values.map(d=>d.minutes))/60)*60);
     const step=plotW/values.length,barW=Math.max(4,step*.62);
     const grid=[0,.25,.5,.75,1].map(p=>{const y=top+plotH*(1-p),v=Math.round(max*p);return '<line x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'" stroke="#35465e" stroke-width="1" opacity=".65"/><text x="'+(left-7)+'" y="'+(y+4)+'" fill="#9eacc1" font-size="10" text-anchor="end">'+(v/60).toLocaleString("pt-BR")+'h</text>';}).join("");
     const bars=values.map((d,i)=>{const h=d.minutes/max*plotH,x=left+i*step+(step-barW)/2,y=top+plotH-h,label=d.minutes?studyDuration(d.minutes):"Sem estudo registrado",fill=d.minutes?"#8ee3bd":"#35465e";const tick=(i%5===0||i===values.length-1)?'<text x="'+(x+barW/2)+'" y="'+(height-10)+'" fill="#9eacc1" font-size="10" text-anchor="middle">'+d.label+'</text>':"";return '<g><title>'+d.label+': '+label+'</title><rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+Math.max(0,h)+'" rx="3" fill="'+fill+'" opacity="'+(d.minutes?".95":".42")+'"/>'+tick+'</g>';}).join("");
-    root.innerHTML='<div class="study-chart-head"><h2>Tempo de estudo por dia</h2><span>Dez/2026 · Jan/2027</span></div><div class="study-chart-scroll"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Barras com os minutos estudados em cada dia">'+grid+bars+'</svg></div><div class="study-chart-legend"><span>Total registrado: '+studyDuration(total)+'</span><span>Detalhes ao tocar ou passar sobre as barras</span></div>';
+    let cumulative=0;
+    const running=values.map((d,i)=>{cumulative+=d.minutes;return {label:d.label,total:cumulative,x:left+i*step+step/2};});
+    const cumulativeMax=Math.max(60,Math.ceil(cumulative/60)*60);
+    const lineY=v=>top+plotH-(v/cumulativeMax)*plotH;
+    const lineGrid=[0,.25,.5,.75,1].map(p=>{const y=top+plotH*(1-p),v=Math.round(cumulativeMax*p);return '<line x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'" stroke="#35465e" stroke-width="1" opacity=".65"/><text x="'+(left-7)+'" y="'+(y+4)+'" fill="#9eacc1" font-size="10" text-anchor="end">'+(v/60).toLocaleString("pt-BR")+'h</text>';}).join("");
+    const path=running.map((d,i)=>(i?"L":"M")+d.x.toFixed(1)+" "+lineY(d.total).toFixed(1)).join(" ");
+    const points=running.map(d=>'<circle cx="'+d.x+'" cy="'+lineY(d.total)+'" r="3" fill="#8ee3bd"><title>'+d.label+': '+studyDuration(d.total)+' acumulado</title></circle>').join("");
+    const lineTicks=running.map((d,i)=>(i%5===0||i===running.length-1)?'<text x="'+d.x+'" y="'+(height-10)+'" fill="#9eacc1" font-size="10" text-anchor="middle">'+d.label+'</text>':"").join("");
+    root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Gráfico de barras do tempo estudado em cada dia">'+grid+bars+'</svg></div><div class="study-chart-legend"><span>Total registrado: '+studyDuration(total)+'</span><span>Tempo diário</span></div><div class="study-chart-head" style="margin-top:22px"><h2>Estudo acumulado</h2><span>Curva de evolução</span></div><div class="study-chart-scroll"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Gráfico de linha do tempo total de estudo acumulado">'+lineGrid+'<path d="'+path+'" fill="none" stroke="#8ee3bd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+points+lineTicks+'</svg></div><div class="study-chart-legend"><span>Total acumulado: '+studyDuration(total)+'</span><span>Dezembro a janeiro</span></div>';
   }
   function renderGymCalendar(){
     const root=$("gymCalendar");if(!root)return;
@@ -1452,7 +1461,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 133)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 134)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1477,7 +1486,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 133 - " + time + ")";
+        appVersionStatus.textContent = "(v. 134 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
