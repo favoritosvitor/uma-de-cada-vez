@@ -66,7 +66,7 @@ textarea{resize:vertical;min-height:72px}#newNote{min-height:44px;height:44px;re
 @media(max-width:360px){.block-grid{gap:6px}.block-task{padding:8px 6px;min-height:106px}.block-task-title{font-size:11px}.block-task-actions{gap:2px}.block-task-actions .mini{padding:4px 5px}}
 .queue-item{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
 .queue-item:last-child{border-bottom:0}.position{width:30px;height:30px;border-radius:10px;background:#24344a;color:var(--accent2);display:grid;place-items:center;font-size:13px;font-weight:750}
-.item-title{font-weight:650;overflow-wrap:anywhere}.queue-item-emoji{display:inline-block;margin-right:7px;font-size:1.2em;vertical-align:-.08em}.item-note{color:var(--muted);font-size:12px;margin-top:3px;white-space:pre-wrap}
+.item-title{font-weight:650;overflow-wrap:anywhere}.item-note{color:var(--muted);font-size:12px;margin-top:3px;white-space:pre-wrap}
 .item-actions{display:flex;gap:5px}.mini{border:1px solid var(--line);background:#202e42;color:var(--text);border-radius:9px;padding:7px 9px;font-size:13px}.mini:disabled{opacity:.3;cursor:default}
 .empty{text-align:center;padding:28px 18px;color:var(--muted)}.empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:7px}
 .status-pill{display:inline-flex;border:1px solid #3b6657;color:var(--accent);border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700}
@@ -1233,7 +1233,7 @@ header{align-items:flex-start}
   function renderManageCurrent(){
     const area=$("manageCurrentArea");
     if(state.active){
-      const activeEmoji=taskEmoji(state.active)||"";
+      const activeEmoji=(typeof state.active.emoji==="string"&&state.active.emoji.trim())||taskEmoji(state.active)||"";
       area.innerHTML=`
         <div class="task-card">
           <div class="task-title">${escapeHtml(state.active.title)}</div>
@@ -1262,12 +1262,11 @@ header{align-items:flex-start}
       const task=tasks.get(id);
       const index=state.ledger.indexOf(id);
       const localNumber=(index%5)+1;
-      const emoji=task?taskEmoji(task):"";
       return `
         <div class="queue-item">
           <div class="position">${localNumber}</div>
           <div>
-            <div class="item-title">${task&&emoji?'<span class="queue-item-emoji" aria-hidden="true">'+emoji+'</span>':""}${task?escapeHtml(task.title):"Tarefa removida"}</div>
+            <div class="item-title">${task?escapeHtml(task.title):"Tarefa removida"}</div>
             ${task&&task.note?`<div class="item-note">${escapeHtml(task.note)}</div>`:""}
           </div>
           <div class="item-actions">
@@ -1401,7 +1400,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 128)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 129)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1426,7 +1425,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 128 - " + time + ")";
+        appVersionStatus.textContent = "(v. 129 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
