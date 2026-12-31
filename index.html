@@ -110,6 +110,11 @@ footer{text-align:center;color:#718199;font-size:11px;margin:30px 0 8px}
 .study-day.study-high{background:#34C759;border-color:#22A447;color:#103B20}
 .study-day.today{outline:2px solid #58748D;outline-offset:1px}
 @media(max-width:380px){.study-calendar{gap:3px}.study-day{min-height:48px;padding:3px 1px}.study-day-date{font-size:9px}.study-day-time{font-size:10px}}
+.gym-day-select{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:700 10px/1.2 system-ui,sans-serif;text-align:center;text-align-last:center;padding:4px 0;appearance:none;-webkit-appearance:none}
+.gym-day-select option{background:#fff;color:#173F27}
+.gym-day.gym-no{background:#17212B;border-color:#17212B;color:#fff}
+.gym-day.gym-yes{background:#34C759;border-color:#22A447;color:#103B20}
+.gym-day.gym-future{background:#E1E8EE;border-color:#D7E2EB;color:#203747}
 
 /* Paleta azul névoa original escolhida pelo usuário */
 :root{color-scheme:light;--bg:#93A9BC;--panel:#C9D5DF;--panel2:#B9C9D6;--line:#AABBC9;--text:#203747;--muted:#4C6274;--accent:#58748D;--accent2:#405F78;--danger:#A34F59;--gold:#806A43}
@@ -485,6 +490,7 @@ html{background:#4B9DE5}
   <div class="header-actions">
     <button class="icon-btn" id="tasksPageBtn" type="button">Tarefas</button>
     <button class="icon-btn" id="studyPageBtn" type="button">Estudos</button>
+    <button class="icon-btn" id="gymPageBtn" type="button">Academia</button>
     <button class="icon-btn" id="syncBtn" type="button">Sincronizar</button>
   </div>
 </header>
@@ -522,6 +528,10 @@ html{background:#4B9DE5}
 <section id="studyScreen" class="screen">
   <div class="page-head"><h1>Estudos de Medicina</h1></div>
   <div id="studyCalendar"></div>
+</section>
+<section id="gymScreen" class="screen">
+  <div class="page-head"><h1>Academia</h1></div>
+  <div id="gymCalendar"></div>
 </section>
 </main>
 </div>
@@ -573,7 +583,7 @@ html{background:#4B9DE5}
   const SYNC_CONFIG_KEY = "uma-de-cada-vez-supabase-config-v1";
   const SYNC_SESSION_KEY = "uma-de-cada-vez-supabase-session-v1";
   const $ = id => document.getElementById(id);
-  const fresh = () => ({active:null, queue:[], done:[], deleted:[], completedIds:[], ledger:[], studyLog:{}});
+  const fresh = () => ({active:null, queue:[], done:[], deleted:[], completedIds:[], ledger:[], studyLog:{}, gymLog:{}});
   let state = load();
   let toastTimer;
   let syncTimer = null;
@@ -594,7 +604,7 @@ html{background:#4B9DE5}
       if(!raw) return fresh();
       const parsed = JSON.parse(raw);
       if(!parsed || !Array.isArray(parsed.queue) || !Array.isArray(parsed.done)) return fresh();
-      const loaded={active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[], completedIds: Array.isArray(parsed.completedIds)?parsed.completedIds:parsed.done.map(t=>t&&t.id).filter(Boolean), ledger:Array.isArray(parsed.ledger)?parsed.ledger:[],studyLog:parsed.studyLog&&typeof parsed.studyLog==="object"?parsed.studyLog:{}};
+      const loaded={active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[], completedIds: Array.isArray(parsed.completedIds)?parsed.completedIds:parsed.done.map(t=>t&&t.id).filter(Boolean), ledger:Array.isArray(parsed.ledger)?parsed.ledger:[],studyLog:parsed.studyLog&&typeof parsed.studyLog==="object"?parsed.studyLog:{},gymLog:parsed.gymLog&&typeof parsed.gymLog==="object"?parsed.gymLog:{}};
       ensureLedger(loaded);
       return loaded;
     }catch(e){ return fresh(); }
@@ -719,7 +729,9 @@ html{background:#4B9DE5}
     const queue=ordered.filter(task=>!active||task.id!==active.id);
     const studyLog={...(remote.studyLog||{}),...(local.studyLog||{})};
     Object.keys(remote.studyLog||{}).forEach(day=>{const a=local.studyLog&&local.studyLog[day],b=remote.studyLog[day];if(a&&b&&(Date.parse(b.updatedAt||"")||0)>(Date.parse(a.updatedAt||"")||0))studyLog[day]=b;});
-    const merged={active,queue,done,deleted:[...deleted],completedIds,ledger,studyLog};
+    const gymLog={...(remote.gymLog||{}),...(local.gymLog||{})};
+    Object.keys(remote.gymLog||{}).forEach(day=>{const a=local.gymLog&&local.gymLog[day],b=remote.gymLog[day];if(a&&b&&(Date.parse(b.updatedAt||"")||0)>(Date.parse(a.updatedAt||"")||0))gymLog[day]=b;});
+    const merged={active,queue,done,deleted:[...deleted],completedIds,ledger,studyLog,gymLog};
     promoteNextFor(merged);
     return merged;
   }
@@ -852,10 +864,41 @@ html{background:#4B9DE5}
     state.studyLog[key]={minutes,updatedAt:new Date().toISOString()};
     save();renderStudyCalendar();
   }
-  function showPage(study){
-    $("manageScreen").classList.toggle("active",!study);
-    $("studyScreen").classList.toggle("active",study);
-    if(study)renderStudyCalendar();
+  function renderGymCalendar(){
+    const root=$("gymCalendar");if(!root)return;
+    const specs=[{year:2026,month:11,start:28,end:31},{year:2027,month:0,start:1,end:31}];
+    const weekdays=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
+    const now=new Date();
+    const todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+    root.innerHTML=specs.map(s=>{
+      const offset=(new Date(Date.UTC(s.year,s.month,s.start)).getUTCDay()+6)%7;
+      const cells=Array(offset).fill('<div class="study-day empty"></div>');
+      const mon=s.month===11?"DEZ":"JAN";
+      for(let d=s.start;d<=s.end;d++){
+        const key=s.year+"-"+String(s.month+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+        const item=state.gymLog&&state.gymLog[key];
+        const eligible=key<=todayKey;
+        const value=item&&item.done===true?"yes":"no";
+        const colorClass=eligible?(value==="yes"?" gym-yes":" gym-no"):" gym-future";
+        const cls="study-day gym-day"+colorClass+(key===todayKey?" today":"");
+        const label=d+" de "+(s.month===11?"dezembro":"janeiro");
+        cells.push('<div class="'+cls+'" aria-label="'+label+'"><span class="study-day-date">'+d+"/"+mon+'</span><select class="gym-day-select" data-gym-date="'+key+'" aria-label="Foi à academia em '+label+'"><option value="no"'+(value==="no"?" selected":"")+'>Não</option><option value="yes"'+(value==="yes"?" selected":"")+'>Sim</option></select></div>');
+      }
+      return '<section class="study-month"><div class="study-calendar">'+weekdays.map(x=>'<div class="study-weekday">'+x+'</div>').join("")+cells.join("")+'</div></section>';
+    }).join("");
+    root.querySelectorAll("[data-gym-date]").forEach(select=>select.addEventListener("change",()=>{
+      const key=select.dataset.gymDate;
+      state.gymLog=state.gymLog||{};
+      state.gymLog[key]={done:select.value==="yes",updatedAt:new Date().toISOString()};
+      save();renderGymCalendar();
+    }));
+  }
+  function showPage(page){
+    $("manageScreen").classList.toggle("active",page==="tasks");
+    $("studyScreen").classList.toggle("active",page==="study");
+    $("gymScreen").classList.toggle("active",page==="gym");
+    if(page==="study")renderStudyCalendar();
+    if(page==="gym")renderGymCalendar();
   }
   function updateSyncButton(){
     const button=$("syncBtn");
@@ -1250,8 +1293,9 @@ html{background:#4B9DE5}
     reader.readAsText(file);
   }
   updateSyncButton();
-  $("tasksPageBtn").addEventListener("click",()=>showPage(false));
-  $("studyPageBtn").addEventListener("click",()=>showPage(true));
+  $("tasksPageBtn").addEventListener("click",()=>showPage("tasks"));
+  $("studyPageBtn").addEventListener("click",()=>showPage("study"));
+  $("gymPageBtn").addEventListener("click",()=>showPage("gym"));
   // Navegação horizontal entre as duas páginas, sem interferir na rolagem vertical.
   let swipeStart=null;
   document.addEventListener("touchstart",e=>{
@@ -1264,7 +1308,10 @@ html{background:#4B9DE5}
     const dy=e.changedTouches[0].clientY-swipeStart.y;
     swipeStart=null;
     if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
-    if(dx>0)showPage(false);else showPage(true);
+    const onGym=$("gymScreen").classList.contains("active");
+    const onStudy=$("studyScreen").classList.contains("active");
+    if(dx>0)showPage(onGym?"study":"tasks");
+    else showPage(onStudy?"gym":"study");
   },{passive:true});
   $("syncBtn").addEventListener("click",openSyncModal);
   $("syncClose").addEventListener("click",closeSyncModal);
@@ -1316,7 +1363,7 @@ html{background:#4B9DE5}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 106)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 107)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1341,7 +1388,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 106 - " + time + ")";
+        appVersionStatus.textContent = "(v. 107 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
