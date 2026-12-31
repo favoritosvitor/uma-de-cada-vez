@@ -486,8 +486,14 @@ html{background:#4B9DE5}
 /* Ajustes da página Academia e organização dos botões no cabeçalho */
 .gym-day.gym-no{background:#17212B!important;border-color:#17212B!important;color:#FFFFFF!important}
 .gym-day.gym-yes{background:#34C759!important;border-color:#22A447!important;color:#103B20!important}
-.gym-day.gym-no .gym-day-select{color:#FFFFFF!important}
-.gym-day.gym-yes .gym-day-select{color:#103B20!important}
+/* Contraste explícito do texto dos seletores no calendário da Academia,
+   inclusive no Safari/iOS, que pode aplicar preenchimento próprio a <select>. */
+.gym-day .gym-day-select{font-size:11px!important;font-weight:800!important;opacity:1!important}
+.gym-day.gym-no .gym-day-select,
+.gym-day.gym-no .gym-day-select:focus{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+.gym-day.gym-yes .gym-day-select,
+.gym-day.gym-yes .gym-day-select:focus{color:#103B20!important;-webkit-text-fill-color:#103B20!important}
+.gym-day.gym-future .gym-day-select{color:#203747!important;-webkit-text-fill-color:#203747!important}
 /* Os quatro botões começam na mesma altura; Sincronização ocupa só a largura do rótulo. */
 header{align-items:flex-start}
 .brand{display:flex;flex:0 0 auto;width:auto;max-width:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px}
@@ -1385,7 +1391,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 111)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 112)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1410,7 +1416,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 111 - " + time + ")";
+        appVersionStatus.textContent = "(v. 112 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
