@@ -487,8 +487,8 @@ html{background:#4B9DE5}
 .gym-day.gym-no{background:#17212B!important;border-color:#17212B!important;color:#FFFFFF!important}
 .gym-day.gym-yes{background:#34C759!important;border-color:#22A447!important;color:#103B20!important}
 /* Cortar 20% apenas da parte inferior, preservando a largura e o alinhamento horizontal originais. */
-.study-day{height:42.4px;min-height:42.4px;padding:4px 3px;gap:3px;overflow:hidden}
-@media(max-width:380px){.study-day{height:38.4px;min-height:38.4px;padding:3px 1px;overflow:hidden}}
+.study-day{height:46.64px;min-height:46.64px;padding:4px 3px;gap:3px;overflow:hidden}
+@media(max-width:380px){.study-day{height:42.24px;min-height:42.24px;padding:3px 1px;overflow:hidden}}
 /* Camuflar Sim/Não pela mesma cor do fundo em todos os estados da Academia. */
 .gym-day .gym-day-select{font-size:9px!important;font-weight:800!important;opacity:1!important}
 .gym-day.gym-no .gym-day-select,
@@ -1394,7 +1394,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 115)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 116)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
