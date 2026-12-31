@@ -840,7 +840,7 @@ header{align-items:flex-start}
       if(localChanged) applyMergedState(merged,"Fila atualizada e conciliada com a nuvem.");
       if(cloudChanged) await pushCloudState();
       else if(localChanged) setSyncStatus("Sincronização concluída. Os dispositivos estão alinhados.");
-       if(localChanged) classifyPendingTaskEmojis();
+       classifyPendingTaskEmojis();
     }catch(e){ setSyncStatus("Sincronização pausada: "+e.message); }
   }
   function studyDuration(minutes){
@@ -1261,7 +1261,7 @@ header{align-items:flex-start}
     if(emojiClassificationBusy||!syncConfig||!syncSession?.access_token||!navigator.onLine)return;
     emojiClassificationBusy=true;
     try{
-      ensureLocalTaskEmojis(state);
+      if(ensureLocalTaskEmojis(state)) save();
       const tasks=[state.active,...state.queue,...state.done].filter(task=>task&&!task.emoji);
       for(const candidate of tasks){
         const response=await authorizedFetch("/functions/v1/classify-task-emoji",{
@@ -1459,7 +1459,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 121)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 123)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1484,7 +1484,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 122 - " + time + ")";
+        appVersionStatus.textContent = "(v. 123 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
