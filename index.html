@@ -489,6 +489,9 @@ html{background:#4B9DE5}
 /* Cortar 20% apenas da parte inferior, preservando a largura e o alinhamento horizontal originais. */
 .study-day{height:46.64px;min-height:46.64px;padding:4px 3px;gap:3px;overflow:hidden}
 @media(max-width:380px){.study-day{height:42.24px;min-height:42.24px;padding:3px 1px;overflow:hidden}}
+/* Espaçamento uniforme entre as semanas; células vazias não podem criar altura extra. */
+.study-calendar{row-gap:5px;align-content:start}
+.study-day.empty{height:0!important;min-height:0!important;padding:0!important;margin:0!important}
 /* Camuflar Sim/Não pela mesma cor do fundo em todos os estados da Academia. */
 .gym-day .gym-day-select{font-size:9px!important;font-weight:800!important;opacity:1!important}
 .gym-day.gym-no .gym-day-select,
@@ -1394,7 +1397,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 116)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 117)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
