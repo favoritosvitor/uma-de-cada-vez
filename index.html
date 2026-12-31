@@ -501,10 +501,6 @@ html{background:#4B9DE5}
       <input id="newTask" type="text" maxlength="180" placeholder="Ex.: revisar ECG">
       <button class="primary" id="addBtn" type="button">Adicionar</button>
     </div>
-    <div class="add-extra">
-      <label for="newNote">Observação (opcional)</label>
-      <textarea id="newNote" rows="1" maxlength="500" placeholder=""></textarea>
-    </div>
   </div>
   <details class="completed-dropdown" id="completedDropdown">
     <summary><span>Tarefas concluídas</span><span class="muted" id="doneLabel">0</span></summary>
@@ -1003,9 +999,9 @@ html{background:#4B9DE5}
   function addTask(){
     const title=$("newTask").value.trim();
     if(!title){ $("newTask").focus(); showToast("Escreva o nome da tarefa primeiro."); return; }
-    const newTask={id:id(),title,note:$("newNote").value.trim(),createdAt:new Date().toISOString()};
+    const newTask={id:id(),title,note:"",createdAt:new Date().toISOString()};
     state.ledger.push(newTask.id); state.queue.push(newTask); sortPending(state);
-    promoteNext(); save(); $("newTask").value=""; $("newNote").value="";
+    promoteNext(); save(); $("newTask").value="";
     render(); showToast(state.active && state.queue.length===0 ? "Tarefa adicionada." : "Tarefa adicionada ao fim da fila.");
     $("newTask").focus();
   }
@@ -1315,9 +1311,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "(v. 98 - " + time + ")";
+          status.textContent = "(v. 99 - " + time + ")";
         } else {
-          status.textContent = "(v. 98)";
+          status.textContent = "(v. 99)";
         }
       }
       const checkForUpdate = () => {
