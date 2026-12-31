@@ -512,6 +512,31 @@ header{align-items:flex-start}
   .header-actions .icon-btn{min-width:0;min-height:58px;padding:7px 4px;font-size:clamp(10px,2.5vw,12px);white-space:normal;overflow-wrap:anywhere}
   .brand #syncBtn{width:auto;min-height:58px;padding:7px 8px;font-size:clamp(10px,2.5vw,12px)}
 }
+
+/* Interações suaves da página Tarefas */
+.screen.active{animation:screen-arrive .28s ease-out both}
+.task-card{transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.task-card:focus-within{border-color:#52799a;box-shadow:0 22px 58px #0004}
+.task-title,.task-note{animation:task-copy-in .32s ease-out both}
+.complete-circle{box-shadow:0 0 0 0 #8ee3bd00;transition:background .2s ease,transform .2s ease,box-shadow .25s ease}
+.complete-circle:active{transform:scale(.94);box-shadow:0 0 0 8px #8ee3bd18}
+.primary,.secondary,.danger-btn,.icon-btn,.mini{transition:transform .16s ease,filter .16s ease,background-color .16s ease,border-color .16s ease}
+button:active:not(:disabled){transform:scale(.97)}
+button:hover:not(:disabled){filter:brightness(1.09)}
+.block-task{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
+.block-task:hover{transform:translateY(-2px);box-shadow:0 5px 14px #173d5b18}
+.block-task.is-active{box-shadow:0 5px 16px #347fb82b}
+.queue-item{transition:background-color .18s ease,padding-left .18s ease;border-radius:10px}
+.queue-item:hover{background:#ffffff08;padding-left:5px}
+.position{transition:transform .18s ease,background-color .18s ease}
+.queue-item:hover .position{transform:scale(1.06);background:#304967}
+.queue-more summary,.future-block summary,.completed-dropdown summary{transition:background-color .18s ease,color .18s ease}
+.queue-more summary:hover,.future-block summary:hover,.completed-dropdown summary:hover{background-color:#dceaf4}
+.progress>span{transition:width .55s cubic-bezier(.2,.75,.25,1)}
+@keyframes screen-arrive{from{opacity:.65;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes task-copy-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.screen.active,.task-title,.task-note{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
 </style>
 </head>
 <body>
@@ -1400,7 +1425,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 130)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 131)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1425,7 +1450,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 130 - " + time + ")";
+        appVersionStatus.textContent = "(v. 131 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
