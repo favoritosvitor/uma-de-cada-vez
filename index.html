@@ -488,21 +488,29 @@ html{background:#4B9DE5}
 .gym-day.gym-yes{background:#34C759!important;border-color:#22A447!important;color:#103B20!important}
 .gym-day.gym-no .gym-day-select{color:#FFFFFF!important}
 .gym-day.gym-yes .gym-day-select{color:#103B20!important}
+/* O botão de sincronização fica acima do título, na coluna da marca. */
+.brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.brand #syncBtn{width:100%;min-height:42px;padding:7px 10px;font-size:13px;border-radius:14px}
+.brand .brand-top{white-space:nowrap}
+.brand .brand-check{font-size:11px}
 @media(max-width:430px){
   .header-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
   .header-actions .icon-btn{min-width:0;padding:7px 4px;font-size:clamp(10px,2.5vw,12px);white-space:normal;overflow-wrap:anywhere}
-  #gymPageBtn{grid-column:3;grid-row:2}
+  .brand #syncBtn{min-height:40px;padding:6px 7px;font-size:12px}
 }
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <div class="brand"><span class="brand-top">UMA DE CADA VEZ</span><small class="brand-check" id="appCheckStatus">Verificando versão…</small></div>
+  <div class="brand">
+    <button class="icon-btn" id="syncBtn" type="button">Sincronizar</button>
+    <span class="brand-top">UMA DE CADA VEZ</span>
+    <small class="brand-check" id="appCheckStatus">Verificando versão…</small>
+  </div>
   <div class="header-actions">
     <button class="icon-btn" id="tasksPageBtn" type="button">Tarefas</button>
     <button class="icon-btn" id="studyPageBtn" type="button">Estudos</button>
-    <button class="icon-btn" id="syncBtn" type="button">Sincronizar</button>
     <button class="icon-btn" id="gymPageBtn" type="button">Academia</button>
   </div>
 </header>
@@ -1375,7 +1383,7 @@ html{background:#4B9DE5}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 108)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 109)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1400,7 +1408,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 108 - " + time + ")";
+        appVersionStatus.textContent = "(v. 109 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
