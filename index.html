@@ -999,11 +999,34 @@ html{background:#4B9DE5}
     const allowed=currentBlockIds(state);
     const task=state.queue.find(item=>item.id===taskId);
     if(!task||!allowed.has(taskId)){showToast("Essa tarefa ainda está bloqueada pelo bloco atual.");return;}
+
+    // A tarefa escolhida assume a primeira posição ainda pendente do bloco.
+    // As demais pendentes mantêm sua ordem relativa e recebem novas posições.
+    // Posições já concluídas não são alteradas e nenhum ID cruza a fronteira do bloco.
+    const fulfilled=fulfilledIds(state);
+    const firstPending=state.ledger.findIndex(id=>!fulfilled.has(id));
+    if(firstPending>=0){
+      const blockStart=Math.floor(firstPending/5)*5;
+      const blockEnd=Math.min(blockStart+5,state.ledger.length);
+      const pendingSlots=[];
+      const pendingIds=[];
+      for(let i=blockStart;i<blockEnd;i++){
+        if(!fulfilled.has(state.ledger[i])){
+          pendingSlots.push(i);
+          if(state.ledger[i]!==taskId) pendingIds.push(state.ledger[i]);
+        }
+      }
+      if(pendingSlots.length && pendingSlots.includes(state.ledger.indexOf(taskId))){
+        const reordered=[taskId,...pendingIds];
+        pendingSlots.forEach((slot,index)=>{state.ledger[slot]=reordered[index];});
+      }
+    }
+
     state.queue=state.queue.filter(item=>item.id!==taskId);
     if(state.active) state.queue.push(state.active);
     state.active=task;
     sortPending(state); save(); render();
-    showToast("Tarefa atual trocada.");
+    showToast("Tarefa atual trocada e numeração reorganizada.");
   }
   function addTask(){
     const title=$("newTask").value.trim();
@@ -1324,9 +1347,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (status) {
         if (lastInstalledAt) {
           const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-          status.textContent = "(v. 101 - " + time + ")";
+          status.textContent = "(v. 102 - " + time + ");
         } else {
-          status.textContent = "(v. 101)";
+          status.textContent = "(v. 102);
         }
       }
       const checkForUpdate = () => {
