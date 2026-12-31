@@ -1484,7 +1484,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 119 - " + time + ")";
+        appVersionStatus.textContent = "(v. 122 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
