@@ -490,9 +490,9 @@ html{background:#4B9DE5}
    inclusive no Safari/iOS, que pode aplicar preenchimento próprio a <select>. */
 .gym-day .gym-day-select{font-size:11px!important;font-weight:800!important;opacity:1!important}
 .gym-day.gym-no .gym-day-select,
-.gym-day.gym-no .gym-day-select:focus{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+.gym-day.gym-no .gym-day-select:focus{color:#17212B!important;-webkit-text-fill-color:#17212B!important}
 .gym-day.gym-yes .gym-day-select,
-.gym-day.gym-yes .gym-day-select:focus{color:#103B20!important;-webkit-text-fill-color:#103B20!important}
+.gym-day.gym-yes .gym-day-select:focus{color:#34C759!important;-webkit-text-fill-color:#34C759!important}
 .gym-day.gym-future .gym-day-select{color:#203747!important;-webkit-text-fill-color:#203747!important}
 /* Os quatro botões começam na mesma altura; Sincronização ocupa só a largura do rótulo. */
 header{align-items:flex-start}
@@ -1391,7 +1391,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 112)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 113)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1416,7 +1416,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 112 - " + time + ")";
+        appVersionStatus.textContent = "(v. 113 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
