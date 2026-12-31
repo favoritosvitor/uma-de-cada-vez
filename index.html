@@ -640,6 +640,7 @@ header{align-items:flex-start}
       if(!parsed || !Array.isArray(parsed.queue) || !Array.isArray(parsed.done)) return fresh();
       const loaded={active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[], completedIds: Array.isArray(parsed.completedIds)?parsed.completedIds:parsed.done.map(t=>t&&t.id).filter(Boolean), ledger:Array.isArray(parsed.ledger)?parsed.ledger:[],studyLog:parsed.studyLog&&typeof parsed.studyLog==="object"?parsed.studyLog:{},gymLog:parsed.gymLog&&typeof parsed.gymLog==="object"?parsed.gymLog:{}};
       ensureLedger(loaded);
+      ensureLocalTaskEmojis(loaded);
       return loaded;
     }catch(e){ return fresh(); }
   }
@@ -741,7 +742,10 @@ header{align-items:flex-start}
     const fulfilled=new Set([...completedIds,...deleted]);
     const doneMap=new Map();
     [...(local.done||[]),...(remote.done||[])].forEach(task=>{
-      if(task&&task.id&&!deleted.has(task.id)) doneMap.set(task.id,task);
+      if(task&&task.id&&!deleted.has(task.id)){
+        const existing=doneMap.get(task.id);
+        doneMap.set(task.id,existing?{...existing,...task,emoji:task.emoji||existing.emoji}:task);
+      }
     });
     const done=[...doneMap.values()].sort((a,b)=>String(b.completedAt||"").localeCompare(String(a.completedAt||"")));
     const doneIds=new Set(doneMap.keys());
@@ -755,7 +759,8 @@ header{align-items:flex-start}
       if(!existing){tasks.set(task.id,task);return;}
       const incomingTime=Date.parse(task.updatedAt||"")||0;
       const existingTime=Date.parse(existing.updatedAt||"")||0;
-      if(incomingTime>existingTime) tasks.set(task.id,task);
+      if(incomingTime>existingTime) tasks.set(task.id,{...task,emoji:task.emoji||existing.emoji});
+      else if(!existing.emoji&&task.emoji) existing.emoji=task.emoji;
     });
     const ordered=[...tasks.values()].sort((a,b)=>ledger.indexOf(a.id)-ledger.indexOf(b.id));
     const preferred=preferLocal?(local.active&&tasks.has(local.active.id)?tasks.get(local.active.id):(remote.active&&tasks.has(remote.active.id)?tasks.get(remote.active.id):null)):(remote.active&&tasks.has(remote.active.id)?tasks.get(remote.active.id):(local.active&&tasks.has(local.active.id)?tasks.get(local.active.id):null));
@@ -766,6 +771,7 @@ header{align-items:flex-start}
     const gymLog={...(remote.gymLog||{}),...(local.gymLog||{})};
     Object.keys(remote.gymLog||{}).forEach(day=>{const a=local.gymLog&&local.gymLog[day],b=remote.gymLog[day];if(a&&b&&(Date.parse(b.updatedAt||"")||0)>(Date.parse(a.updatedAt||"")||0))gymLog[day]=b;});
     const merged={active,queue,done,deleted:[...deleted],completedIds,ledger,studyLog,gymLog};
+    ensureLocalTaskEmojis(merged);
     promoteNextFor(merged);
     return merged;
   }
@@ -834,6 +840,7 @@ header{align-items:flex-start}
       if(localChanged) applyMergedState(merged,"Fila atualizada e conciliada com a nuvem.");
       if(cloudChanged) await pushCloudState();
       else if(localChanged) setSyncStatus("Sincronização concluída. Os dispositivos estão alinhados.");
+       if(localChanged) classifyPendingTaskEmojis();
     }catch(e){ setSyncStatus("Sincronização pausada: "+e.message); }
   }
   function studyDuration(minutes){
@@ -967,6 +974,7 @@ header{align-items:flex-start}
       if(!data.session) throw new Error("O Google não retornou uma sessão válida.");
       syncSession=data.session;saveSession();updateSyncButton();
       await initializeCloudSync();
+      classifyPendingTaskEmojis();
       $("syncLogout").style.display="block";
       window.history.replaceState({},document.title,window.location.pathname+window.location.hash);
       setSyncStatus("Google conectado. Sua conta e suas tarefas foram sincronizadas.");
@@ -1039,6 +1047,7 @@ header{align-items:flex-start}
       }
       syncSession=data; saveSession(); updateSyncButton();
       await initializeCloudSync();
+      classifyPendingTaskEmojis();
       $("syncLogout").style.display="block";
       $("sbPassword").value="";
       setSyncStatus("Conectado e sincronizado. Use o mesmo projeto, e-mail e senha no outro dispositivo.");
@@ -1108,10 +1117,11 @@ header{align-items:flex-start}
   function addTask(){
     const title=$("newTask").value.trim();
     if(!title){ $("newTask").focus(); showToast("Escreva o nome da tarefa primeiro."); return; }
-    const newTask={id:id(),title,note:"",createdAt:new Date().toISOString()};
+    const newTask={id:id(),title,note:"",emoji:taskEmoji({title,note:""}),createdAt:new Date().toISOString()};
     state.ledger.push(newTask.id); state.queue.push(newTask); sortPending(state);
     promoteNext(); save(); $("newTask").value="";
     render(); showToast(state.active && state.queue.length===0 ? "Tarefa adicionada." : "Tarefa adicionada ao fim da fila.");
+    if(!newTask.emoji) classifyPendingTaskEmojis();
     $("newTask").focus();
   }
   function requestComplete(){
@@ -1236,13 +1246,54 @@ header{align-items:flex-start}
     // Sem correspondência confiável: não exibir emoji é melhor que inventar um.
     return "";
   }
+  function ensureLocalTaskEmojis(data){
+    let changed=false;
+    const tasks=[data.active,...(data.queue||[]),...(data.done||[])];
+    for(const task of tasks){
+      if(!task||task.emoji) continue;
+      const localEmoji=taskEmoji(task);
+      if(localEmoji){task.emoji=localEmoji;changed=true;}
+    }
+    return changed;
+  }
+  let emojiClassificationBusy=false;
+  async function classifyPendingTaskEmojis(){
+    if(emojiClassificationBusy||!syncConfig||!syncSession?.access_token||!navigator.onLine)return;
+    emojiClassificationBusy=true;
+    try{
+      ensureLocalTaskEmojis(state);
+      const tasks=[state.active,...state.queue,...state.done].filter(task=>task&&!task.emoji);
+      for(const candidate of tasks){
+        const response=await authorizedFetch("/functions/v1/classify-task-emoji",{
+          method:"POST",
+          body:JSON.stringify({title:candidate.title,note:candidate.note||""})
+        });
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok||typeof result.emoji!=="string"||!result.emoji.trim()){
+          console.warn("Classificação de emoji não concluída:",result.error||response.status);
+          break;
+        }
+        const target=[state.active,...state.queue,...state.done].find(task=>task&&task.id===candidate.id);
+        if(target){
+          target.emoji=result.emoji.trim();
+          save();
+          render();
+        }
+      }
+    }catch(error){
+      console.warn("Não foi possível classificar os emojis pendentes:",error);
+    }finally{
+      emojiClassificationBusy=false;
+    }
+  }
   function renderManageCurrent(){
     const area=$("manageCurrentArea");
     if(state.active){
+      const activeEmoji=state.active.emoji||taskEmoji(state.active);
       area.innerHTML=`
         <div class="task-card">
           <div class="task-title">${escapeHtml(state.active.title)}</div>
-          ${taskEmoji(state.active)?`<div class="task-emoji" aria-hidden="true">${taskEmoji(state.active)}</div>`:""}
+          ${activeEmoji?`<div class="task-emoji" aria-hidden="true">${activeEmoji}</div>`:""}
           ${state.active.note?`<div class="task-note">${escapeHtml(state.active.note)}</div>`:""}
           <button class="complete-circle" id="manageCompleteBtn" type="button" aria-label="Marcar tarefa como concluída" title="Marcar como concluída">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -1400,12 +1451,15 @@ header{align-items:flex-start}
     }
   });
   render();
+  classifyPendingTaskEmojis();
+  window.addEventListener("online",classifyPendingTaskEmojis);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)classifyPendingTaskEmojis();});
 })();
 </script>
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 120)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 121)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
