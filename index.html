@@ -1167,11 +1167,11 @@ header{align-items:flex-start}
   }
   function taskEmoji(task){
     const normalize=value=>String(value||"").toLocaleLowerCase("pt-BR")
-      .normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
       .replace(/[^a-z0-9]+/g," ").trim();
     const titleText=normalize(task&&task.title), noteText=normalize(task&&task.note);
     if(!titleText) return "";
-    const words=(titleText+" "+noteText).split(/\\s+/).filter(Boolean);
+    const words=(titleText+" "+noteText).split(/\s+/).filter(Boolean);
     // Cada termo pode corresponder a uma palavra completa ou ao início de
     // uma flexão: "estudando", "musculação", "comprar", "limpeza" etc.
     const rules=[
@@ -1400,7 +1400,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 129)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 130)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
