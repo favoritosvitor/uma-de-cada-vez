@@ -840,7 +840,6 @@ header{align-items:flex-start}
       if(localChanged) applyMergedState(merged,"Fila atualizada e conciliada com a nuvem.");
       if(cloudChanged) await pushCloudState();
       else if(localChanged) setSyncStatus("Sincronização concluída. Os dispositivos estão alinhados.");
-       classifyPendingTaskEmojis();
     }catch(e){ setSyncStatus("Sincronização pausada: "+e.message); }
   }
   function studyDuration(minutes){
@@ -974,7 +973,6 @@ header{align-items:flex-start}
       if(!data.session) throw new Error("O Google não retornou uma sessão válida.");
       syncSession=data.session;saveSession();updateSyncButton();
       await initializeCloudSync();
-      classifyPendingTaskEmojis();
       $("syncLogout").style.display="block";
       window.history.replaceState({},document.title,window.location.pathname+window.location.hash);
       setSyncStatus("Google conectado. Sua conta e suas tarefas foram sincronizadas.");
@@ -1047,7 +1045,6 @@ header{align-items:flex-start}
       }
       syncSession=data; saveSession(); updateSyncButton();
       await initializeCloudSync();
-      classifyPendingTaskEmojis();
       $("syncLogout").style.display="block";
       $("sbPassword").value="";
       setSyncStatus("Conectado e sincronizado. Use o mesmo projeto, e-mail e senha no outro dispositivo.");
@@ -1121,7 +1118,6 @@ header{align-items:flex-start}
     state.ledger.push(newTask.id); state.queue.push(newTask); sortPending(state);
     promoteNext(); save(); $("newTask").value="";
     render(); showToast(state.active && state.queue.length===0 ? "Tarefa adicionada." : "Tarefa adicionada ao fim da fila.");
-    if(!newTask.emoji) classifyPendingTaskEmojis();
     $("newTask").focus();
   }
   function requestComplete(){
@@ -1255,51 +1251,6 @@ header{align-items:flex-start}
       if(localEmoji){task.emoji=localEmoji;changed=true;}
     }
     return changed;
-  }
-  let emojiClassificationBusy=false;
-  async function classifyPendingTaskEmojis(){
-    if(emojiClassificationBusy||!navigator.onLine)return;
-    if(!syncConfig||!syncSession){
-      console.info("Classificação de emoji aguardando conexão com a conta.");
-      return;
-    }
-    if(!syncSession.access_token){
-      setSyncStatus("Sincronização conectada, mas a sessão não contém token de acesso. Entre novamente na conta para habilitar os emojis.");
-      return;
-    }
-    emojiClassificationBusy=true;
-    try{
-      if(ensureLocalTaskEmojis(state)) save();
-      const tasks=[state.active,...state.queue,...state.done].filter(task=>task&&!task.emoji);
-      if(!tasks.length)return;
-      let classified=0;
-      for(const candidate of tasks){
-        const response=await authorizedFetch("/functions/v1/classify-task-emoji",{
-          method:"POST",
-          body:JSON.stringify({title:candidate.title,note:candidate.note||""})
-        });
-        const result=await response.json().catch(()=>({}));
-        if(!response.ok||typeof result.emoji!=="string"||!result.emoji.trim()){
-          const detail=result.error||("HTTP "+response.status);
-          console.error("Classificação de emoji não concluída:",response.status,result);
-          setSyncStatus("Não foi possível gerar o emoji da tarefa: "+detail);
-          break;
-        }
-        const target=[state.active,...state.queue,...state.done].find(task=>task&&task.id===candidate.id);
-        if(target){
-          target.emoji=result.emoji.trim();
-          save();
-          render();
-          classified++;
-        }
-      }
-      if(classified>0)setSyncStatus(classified+" emoji(s) de tarefa gerado(s) e salvo(s).");
-    }catch(error){
-      console.error("Falha na classificação de emojis:",error);
-      setSyncStatus("Falha ao chamar a classificação de emojis: "+(error?.message||String(error)));
-    }finally{
-      emojiClassificationBusy=false;
-    }
   }
   function renderManageCurrent(){
     const area=$("manageCurrentArea");
@@ -1466,15 +1417,12 @@ header{align-items:flex-start}
     }
   });
   render();
-  classifyPendingTaskEmojis();
-  window.addEventListener("online",classifyPendingTaskEmojis);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)classifyPendingTaskEmojis();});
 })();
 </script>
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 124)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 125)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1499,7 +1447,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 124 - " + time + ")";
+        appVersionStatus.textContent = "(v. 125 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
