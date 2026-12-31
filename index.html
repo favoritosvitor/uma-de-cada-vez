@@ -66,7 +66,7 @@ textarea{resize:vertical;min-height:72px}#newNote{min-height:44px;height:44px;re
 @media(max-width:360px){.block-grid{gap:6px}.block-task{padding:8px 6px;min-height:106px}.block-task-title{font-size:11px}.block-task-actions{gap:2px}.block-task-actions .mini{padding:4px 5px}}
 .queue-item{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
 .queue-item:last-child{border-bottom:0}.position{width:30px;height:30px;border-radius:10px;background:#24344a;color:var(--accent2);display:grid;place-items:center;font-size:13px;font-weight:750}
-.item-title{font-weight:650;overflow-wrap:anywhere}.item-note{color:var(--muted);font-size:12px;margin-top:3px;white-space:pre-wrap}
+.item-title{font-weight:650;overflow-wrap:anywhere}.queue-item-emoji{display:inline-block;margin-right:7px;font-size:1.2em;vertical-align:-.08em}.item-note{color:var(--muted);font-size:12px;margin-top:3px;white-space:pre-wrap}
 .item-actions{display:flex;gap:5px}.mini{border:1px solid var(--line);background:#202e42;color:var(--text);border-radius:9px;padding:7px 9px;font-size:13px}.mini:disabled{opacity:.3;cursor:default}
 .empty{text-align:center;padding:28px 18px;color:var(--muted)}.empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:7px}
 .status-pill{display:inline-flex;border:1px solid #3b6657;color:var(--accent);border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700}
@@ -1167,50 +1167,53 @@ header{align-items:flex-start}
   }
   function taskEmoji(task){
     const normalize=value=>String(value||"").toLocaleLowerCase("pt-BR")
-      .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")
       .replace(/[^a-z0-9]+/g," ").trim();
     const titleText=normalize(task&&task.title), noteText=normalize(task&&task.note);
-    const text=titleText+" "+noteText;
     if(!titleText) return "";
+    const words=(titleText+" "+noteText).split(/\\s+/).filter(Boolean);
+    // Cada termo pode corresponder a uma palavra completa ou ao início de
+    // uma flexão: "estudando", "musculação", "comprar", "limpeza" etc.
     const rules=[
-      [/\b(barba|barbear|bigode)\b/,"🪒"],[/\b(cabelo|cabeleireir|corte)\b/,"💇"],
-      [/\b(dente|dental|dentista|escovar)\b/,"🪥"],[/\b(banho|banhar|chuveiro)\b/,"🚿"],
-      [/\b(unha|manicure|pedicure|esmalte)\b/,"💅"],
-      [/\b(treino|treinar|muscul|academia|halter|peso)\b/,"🏋️"],
-      [/\b(correr|corrida|caminh|trilha)\b/,"🥾"],[/\b(biciclet|bike|pedal|ciclismo)\b/,"🚲"],
-      [/\b(nadar|natacao|piscina)\b/,"🏊"],[/\b(futebol)\b/,"⚽"],[/\b(yoga|medit)\b/,"🧘"],
-      [/\b(aliment|dieta|nutri|refeic|comida|cozin|receita|caloria|macro)\b/,"🥗"],
-      [/\b(agua|torneira|vazamento)\b/,"🚿"],[/\b(luz|energia|lampad|eletric)\b/,"💡"],
-      [/\b(document|contrat|certid|declar|cpf|rg|passaporte|identidade)\b/,"📄"],
-      [/\b(senha|login|autentic|seguranca|backup)\b/,"🔐"],[/\b(planilha|excel|dados|relatorio|grafico)\b/,"📊"],
-      [/\b(email|mensag|whatsapp|telegram|convers)\b/,"💬"],[/\b(ligar|telefon|chamada)\b/,"📞"],
-      [/\b(pagar|pagamento|boleto|fatura|pix|conta|banco|transfer)\b/,"💳"],
-      [/\b(compr|mercado|supermerc|feira|loja|pedido)\b/,"🛒"],[/\b(farm|remed|medic)\b/,"💊"],
-      [/\b(cafe|cafeteir)\b/,"☕"],[/\barroz\b/,"🍚"],[/\b(feijao)\b/,"🫘"],
-      [/\bpizza\b/,"🍕"],[/\b(bolo|anivers)\b/,"🎂"],[/\bbanana\b/,"🍌"],[/\bmaca\b/,"🍎"],
-      [/\blaranja\b/,"🍊"],[/\bmorango\b/,"🍓"],[/\b(louca|prato|pia)\b/,"🍽️"],
-      [/\b(lav|roupa|lavander)\b/,"🧺"],[/\b(passar roupa|ferro)\b/,"👔"],
-      [/\b(aspir|varrer|vassoura)\b/,"🧹"],[/\b(limp|faxin|esfreg)\b/,"🧽"],
-      [/\b(lixo|recicl)\b/,"🗑️"],[/\b(cama|lencol|colchao)\b/,"🛏️"],[/\b(banheiro|vaso sanitario)\b/,"🚽"],
-      [/\b(exame|laborator|sangue|coleta)\b/,"🧪"],[/\b(ocul|oftalm|visao)\b/,"👓"],
-      [/\b(vacin)\b/,"💉"],[/\b(consulta|medic|clinica|hospital|saude)\b/,"🩺"],
-      [/\b(livro|leitur|ler|bibliotec)\b/,"📖"],[/\b(estud|prova|revis|apostil|aula|curso|aprender)\b/,"📚"],
-      [/\b(escrev|redig|texto|anot|resum)\b/,"✍️"],[/\b(pesquis|busc|investig)\b/,"🔎"],
-      [/\b(curricul|entrevist|emprego|trabalho|profiss)\b/,"💼"],[/\b(reuniao|apresent|palestr)\b/,"🗣️"],
-      [/\b(projeto|planej|cronogram|organizar|planejar)\b/,"🗂️"],
-      [/\b(comput|notebook|pc|windows|linux|ipad|iphone|celular)\b/,"💻"],
-      [/\b(instal|configur|atualiz|consert|repar|ajust|resolver)\b/,"🛠️"],
-      [/\b(foto|fotograf|camera|imagem)\b/,"📷"],[/\b(desenh|pint|arte|decor)\b/,"🎨"],
-      [/\b(violao|guitarr)\b/,"🎸"],[/\b(piano|teclado musical)\b/,"🎹"],[/\b(musica|cantar|playlist)\b/,"🎵"],
-      [/\b(cachorr|cao|gato|veterin|pet|animal)\b/,"🐾"],[/\b(planta|jardim|horta|regar|flor)\b/,"🪴"],
-      [/\b(carro|automovel|mecan|oficina|pneu)\b/,"🚗"],[/\b(abastec|combustivel|gasolina)\b/,"⛽"],
-      [/\b(onibus|metro|trem|transporte)\b/,"🚆"],[/\b(aviao|voo|passagem aerea|aeroporto)\b/,"✈️"],
-      [/\b(viag|viajar|hotel|mala|hosped)\b/,"🧳"],[/\b(praia|mar|oceano)\b/,"🏖️"],
-      [/\b(presente|embrulh)\b/,"🎁"],[/\b(festa|comemor|celebr)\b/,"🎉"],
-      [/\b(casamento|alianca)\b/,"💍"],[/\b(igreja|orac|culto|biblia)\b/,"🙏"],
-      [/\b(reserv|agend|marcar horario|compromisso)\b/,"📅"]
+      [["barba","barbear","bigode"],"🪒"],[["cabelo","cabeleireir","corte"],"💇"],
+      [["dente","dental","dentista","escovar"],"🪥"],[["banho","banhar","chuveiro"],"🚿"],
+      [["unha","manicure","pedicure","esmalte"],"💅"],
+      [["treino","treinar","muscul","academia","halter","peso"],"🏋️"],
+      [["correr","corrida","caminh","trilha"],"🥾"],[["biciclet","bike","pedal","ciclismo"],"🚲"],
+      [["nadar","natacao","piscina"],"🏊"],[["futebol"],"⚽"],[["yoga","medit"],"🧘"],
+      [["aliment","dieta","nutri","refeic","comida","cozin","receita","caloria","macro"],"🥗"],
+      [["agua","torneira","vazamento"],"🚿"],[["luz","energia","lampad","eletric"],"💡"],
+      [["document","contrat","certid","declar","cpf","rg","passaporte","identidade"],"📄"],
+      [["senha","login","autentic","seguranca","backup"],"🔐"],[["planilha","excel","dados","relatorio","grafico"],"📊"],
+      [["email","mensag","whatsapp","telegram","convers"],"💬"],[["ligar","telefon","chamada"],"📞"],
+      [["pagar","pagamento","boleto","fatura","pix","conta","banco","transfer"],"💳"],
+      [["compr","mercado","supermerc","feira","loja","pedido"],"🛒"],[["farm","remed","medic"],"💊"],
+      [["cafe","cafeteir"],"☕"],[["arroz"],"🍚"],[["feijao"],"🫘"],[["pizza"],"🍕"],
+      [["bolo","anivers"],"🎂"],[["banana"],"🍌"],[["maca"],"🍎"],[["laranja"],"🍊"],[["morango"],"🍓"],
+      [["louca","prato","pia"],"🍽️"],[["lav","roupa","lavander"],"🧺"],[["passar roupa","ferro"],"👔"],
+      [["aspir","varrer","vassoura"],"🧹"],[["limp","faxin","esfreg"],"🧽"],
+      [["lixo","recicl"],"🗑️"],[["cama","lencol","colchao"],"🛏️"],[["banheiro","vaso sanitario"],"🚽"],
+      [["exame","laborator","sangue","coleta"],"🧪"],[["ocul","oftalm","visao"],"👓"],
+      [["vacin"],"💉"],[["consulta","medic","clinica","hospital","saude"],"🩺"],
+      [["livro","leitur","ler","bibliotec"],"📖"],[["estud","prova","revis","apostil","aula","curso","aprender"],"📚"],
+      [["escrev","redig","texto","anot","resum"],"✍️"],[["pesquis","busc","investig"],"🔎"],
+      [["curricul","entrevist","emprego","trabalho","profiss"],"💼"],[["reuniao","apresent","palestr"],"🗣️"],
+      [["projeto","planej","cronogram","organizar","planejar"],"🗂️"],
+      [["comput","notebook","pc","windows","linux","ipad","iphone","celular"],"💻"],
+      [["instal","configur","atualiz","consert","repar","ajust","resolver"],"🛠️"],
+      [["foto","fotograf","camera","imagem"],"📷"],[["desenh","pint","arte","decor"],"🎨"],
+      [["violao","guitarr"],"🎸"],[["piano","teclado musical"],"🎹"],[["musica","cantar","playlist"],"🎵"],
+      [["cachorr","cao","gato","veterin","pet","animal"],"🐾"],[["planta","jardim","horta","regar","flor"],"🪴"],
+      [["carro","automovel","mecan","oficina","pneu"],"🚗"],[["abastec","combustivel","gasolina"],"⛽"],
+      [["onibus","metro","trem","transporte"],"🚆"],[["aviao","voo","passagem aerea","aeroporto"],"✈️"],
+      [["viag","viajar","hotel","mala","hosped"],"🧳"],[["praia","mar","oceano"],"🏖️"],
+      [["presente","embrulh"],"🎁"],[["festa","comemor","celebr"],"🎉"],
+      [["casamento","alianca"],"💍"],[["igreja","orac","culto","biblia"],"🙏"],
+      [["reserv","agend","marcar horario","compromisso"],"📅"]
     ];
-    for(const [pattern,emoji] of rules) if(pattern.test(text)) return emoji;
+    for(const [terms,emoji] of rules){
+      if(terms.some(term=>term.includes(" ")?(titleText+" "+noteText).includes(term):words.some(word=>word.startsWith(term)))) return emoji;
+    }
     return "";
   }
   function ensureLocalTaskEmojis(data){
@@ -1259,11 +1262,12 @@ header{align-items:flex-start}
       const task=tasks.get(id);
       const index=state.ledger.indexOf(id);
       const localNumber=(index%5)+1;
+      const emoji=task?taskEmoji(task):"";
       return `
         <div class="queue-item">
           <div class="position">${localNumber}</div>
           <div>
-            <div class="item-title">${task?escapeHtml(task.title):"Tarefa removida"}</div>
+            <div class="item-title">${task&&emoji?'<span class="queue-item-emoji" aria-hidden="true">'+emoji+'</span>':""}${task?escapeHtml(task.title):"Tarefa removida"}</div>
             ${task&&task.note?`<div class="item-note">${escapeHtml(task.note)}</div>`:""}
           </div>
           <div class="item-actions">
@@ -1397,7 +1401,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 127)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 128)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1422,7 +1426,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 127 - " + time + ")";
+        appVersionStatus.textContent = "(v. 128 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
