@@ -1344,8 +1344,16 @@ header{align-items:flex-start}
     if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
     const onGym=$("gymScreen").classList.contains("active");
     const onStudy=$("studyScreen").classList.contains("active");
-    if(dx>0)showPage(onGym?"study":"tasks");
-    else showPage(onStudy?"gym":"study");
+    const onTasks=$("manageScreen").classList.contains("active");
+    // Limites da navegação: Tarefas → Medicina → Academia.
+    // Não avançar além da Academia nem voltar antes de Tarefas.
+    if(dx<0){
+      if(onTasks)showPage("study");
+      else if(onStudy)showPage("gym");
+    }else if(dx>0){
+      if(onGym)showPage("study");
+      else if(onStudy)showPage("tasks");
+    }
   },{passive:true});
   $("syncBtn").addEventListener("click",openSyncModal);
   $("syncClose").addEventListener("click",closeSyncModal);
@@ -1397,7 +1405,7 @@ header{align-items:flex-start}
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 119)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 120)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
