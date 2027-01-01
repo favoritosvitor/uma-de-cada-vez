@@ -1039,7 +1039,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
           const item=state.dietLog&&state.dietLog[key]||{};
           const values=Array.isArray(item.meals)?item.meals:[];
           const value=["skip","little","well"].includes(values[m])?values[m]:"";
-          html+=`<td><select class="diet-status ${value? "diet-"+value:""}" data-diet-date="${key}" data-meal="${m}" aria-label="${meals[m]} em ${fmt(date.getDate())}/${fmt(date.getMonth()+1)}"><option value="" ${!value?"selected":""}>—</option><option value="skip" ${value==="skip"?"selected":""}>Pulei</option><option value="little" ${value==="little"?"selected":""}>Pouco</option><option value="well" ${value==="well"?"selected":""}>Bem</option></select></td>`;
+          html+=`<td><select class="diet-status ${value? "diet-"+value:""}" data-diet-date="${key}" data-meal="${m}" aria-label="${meals[m]} em ${fmt(date.getDate())}/${fmt(date.getMonth()+1)}"><option value="" ${!value?"selected":""}>—</option><option value="skip" ${value==="skip"?"selected":""}>Pulei</option><option value="little" ${value==="little"?"selected":""}>Pouco</option><option value="well" ${value==="well"?"selected":""}>Bom</option></select></td>`;
         }
         html+="</tr>";
       }
@@ -1531,7 +1531,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 142)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 143)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1556,7 +1556,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 142 - " + time + ")";
+        appVersionStatus.textContent = "(v. 143 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
