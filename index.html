@@ -552,7 +552,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 /* Planejamento alimentar semanal em matriz */
 main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-radius:18px;padding:12px;box-shadow:0 8px 24px #315b7c16}
 .diet-week-title{font-size:14px;font-weight:800;color:#174D7A;margin:2px 0 10px}
-.diet-table-scroll{width:100%;overflow:hidden}
+.diet-table-scroll{width:100%;overflow:hidden}.diet-week-title{width:100%;display:flex;align-items:center;justify-content:space-between;border:0;background:transparent;text-align:left;cursor:pointer}.diet-week-content{display:none}.diet-week-open .diet-week-content{display:block}.diet-week-chevron{font-size:18px;line-height:1;transition:transform .18s}.diet-week-open .diet-week-chevron{transform:rotate(180deg)}
 .diet-table{display:block;width:100%;min-width:0;max-width:100%;border:0;border-collapse:collapse;border-spacing:0;table-layout:fixed}
 .diet-table thead{display:block;width:100%}.diet-table tbody{display:grid;width:100%;row-gap:0}
 .diet-table tr{display:grid;width:100%;grid-template-columns:minmax(0,13fr) repeat(7,minmax(0,12.428fr));column-gap:0;row-gap:0}
@@ -1030,7 +1030,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
     for(let w=0;w<weeks;w++){
       const start=new Date(monday);start.setDate(monday.getDate()+w*7);
       const end=new Date(start);end.setDate(start.getDate()+6);
-      html+=`<section class="diet-week"><div class="diet-week-title">${weekRange(start,end)}</div><div class="diet-table-scroll"><table class="diet-table"><thead><tr><th class="diet-meal-head"></th>`;
+      html+=`<section class="diet-week ${w===0?"diet-week-open":""}"><button type="button" class="diet-week-title" aria-expanded="${w===0?"true":"false"}">${weekRange(start,end)}<span class="diet-week-chevron" aria-hidden="true">⌄</span></button><div class="diet-week-content"><div class="diet-table-scroll"><table class="diet-table"><thead><tr><th class="diet-meal-head"></th>`;
       for(let d=0;d<7;d++){
         const date=new Date(start);date.setDate(start.getDate()+d);
         html+=`<th class="${date.getFullYear()+"-"+fmt(date.getMonth()+1)+"-"+fmt(date.getDate())===todayKey?"diet-today":""}">${weekdays[d]}<span>${fmt(date.getDate())}/${fmt(date.getMonth()+1)}</span></th>`;
@@ -1048,9 +1048,10 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
         }
         html+="</tr>";
       }
-      html+="</tbody></table></div></section>";
+      html+="</tbody></table></div></div></section>";
     }
     root.innerHTML=html;
+    root.querySelectorAll(".diet-week-title").forEach(title=>title.addEventListener("click",()=>{const card=title.closest(".diet-week");const opening=!card.classList.contains("diet-week-open");root.querySelectorAll(".diet-week").forEach(item=>{item.classList.remove("diet-week-open");item.querySelector(".diet-week-title").setAttribute("aria-expanded","false");});if(opening){card.classList.add("diet-week-open");title.setAttribute("aria-expanded","true");}}));
     root.querySelectorAll("[data-diet-date]").forEach(select=>select.addEventListener("change",()=>{
       const key=select.dataset.dietDate,index=Number(select.dataset.meal);
       state.dietLog=state.dietLog||{};
