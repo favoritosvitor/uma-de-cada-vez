@@ -561,7 +561,7 @@ main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-ra
 .diet-table thead th{font-size:clamp(11px,2.8vw,13px);color:#174D7A;font-weight:800;white-space:nowrap}
 .diet-table thead th span{display:block;font-size:clamp(9px,2.4vw,11px);margin-top:2px}
 .diet-table .diet-meal-head,.diet-table .diet-meal-name{width:auto;text-align:left;padding-left:0}
-.diet-table .diet-meal-name{display:flex;align-items:center;font-size:clamp(8px,2.1vw,10px);color:#38566F;white-space:nowrap}
+.diet-table .diet-meal-name{display:flex;align-items:center;font-size:clamp(10px,2.7vw,12px);font-weight:800;color:#38566F;white-space:nowrap}
 .diet-table thead th.diet-today{background:#E4F2FC}
  .diet-table .diet-today-cell{border-left:4px solid #000000;border-right:4px solid #000000}
  .diet-table thead th.diet-today-cell{border-top:2px solid #000000;border-radius:7px 7px 0 0}
@@ -571,7 +571,7 @@ main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-ra
 .diet-status.diet-skip{background:#26323D;border-color:#26323D;color:#26323D}
 .diet-status.diet-little{background:#F2A0A0;border-color:#F2A0A0;color:#F2A0A0}
 .diet-status.diet-well{background:#34C759;border-color:#34C759;color:#34C759}
-@media(max-width:600px){.diet-week{padding:8px}.diet-table tbody{row-gap:0}.diet-table tr{column-gap:0;row-gap:0}.diet-table .diet-meal-name{font-size:8px}.diet-table thead th{font-size:11px}.diet-table thead th span{font-size:9px}.diet-status{min-height:29px;font-size:7px;padding-left:0;padding-right:0}}
+@media(max-width:600px){.diet-week{padding:8px}.diet-table tbody{row-gap:0}.diet-table tr{column-gap:0;row-gap:0}.diet-table .diet-meal-name{font-size:10px;font-weight:800}.diet-table thead th{font-size:11px}.diet-table thead th span{font-size:9px}.diet-status{min-height:29px;font-size:7px;padding-left:0;padding-right:0}}
 </style>
 </head>
 <body>
@@ -1571,7 +1571,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 177)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 178)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1596,7 +1596,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 177 - " + time + ")";
+        appVersionStatus.textContent = "(v. 178 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
