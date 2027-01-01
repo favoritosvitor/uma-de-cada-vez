@@ -553,7 +553,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 #dietScreen .page-head{margin-top:0}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-radius:18px;padding:12px;box-shadow:0 8px 24px #315b7c16}
 .diet-week-title{font-size:14px;font-weight:800;color:#174D7A;margin:2px 0 10px}
 .diet-table-scroll{width:100%;overflow:hidden}
-.diet-table{display:table;width:100%;min-width:0;max-width:100%;border-collapse:collapse;border-spacing:0;table-layout:fixed}
+.diet-table{display:table;width:100%;min-width:0;max-width:100%;border-collapse:separate;border-spacing:2px 0;table-layout:fixed}
 .diet-table th,.diet-table td{padding:0;text-align:center;min-width:0;overflow:hidden}
 .diet-table thead th{font-size:clamp(8px,2.2vw,10px);color:#174D7A;font-weight:800;white-space:nowrap}
 .diet-table thead th span{display:block;font-size:clamp(7px,1.9vw,9px);margin-top:2px}
@@ -562,10 +562,10 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 .diet-table thead th.diet-today{background:#E4F2FC;border-radius:7px}
 .diet-status{display:block;width:100%;min-width:0;min-height:30px;margin:0;padding:3px 0;border:0;border-radius:0;background:#E1E8EE;color:#203747;font:700 clamp(7px,1.9vw,9px)/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
 .diet-status:not(.diet-skip):not(.diet-little):not(.diet-well){color:#E1E8EE}.diet-status option{background:#fff;color:#102F50}
-.diet-status.diet-skip{background:#26323D;border-color:#26323D;color:#fff}
-.diet-status.diet-little{background:#F2A0A0;border-color:#D97878;color:#5A2020}
-.diet-status.diet-well{background:#34C759;border-color:#22A447;color:#103B20}
-@media(max-width:600px){.diet-week{padding:8px}.diet-table{border-spacing:0}.diet-table .diet-meal-head,.diet-table .diet-meal-name{width:13%;padding-left:0}.diet-table .diet-meal-name{font-size:8px}.diet-table thead th{font-size:8px}.diet-table thead th span{font-size:7px}.diet-status{min-height:29px;font-size:7px;padding-left:0;padding-right:0}}
+.diet-status.diet-skip{background:#26323D;border-color:#26323D;color:#26323D}
+.diet-status.diet-little{background:#F2A0A0;border-color:#F2A0A0;color:#F2A0A0}
+.diet-status.diet-well{background:#34C759;border-color:#34C759;color:#34C759}
+@media(max-width:600px){.diet-week{padding:8px}.diet-table{border-spacing:2px 0}.diet-table .diet-meal-head,.diet-table .diet-meal-name{width:13%;padding-left:0}.diet-table .diet-meal-name{font-size:8px}.diet-table thead th{font-size:8px}.diet-table thead th span{font-size:7px}.diet-status{min-height:29px;font-size:7px;padding-left:0;padding-right:0}}
 </style>
 </head>
 <body>
@@ -1531,7 +1531,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 147)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 148)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1556,7 +1556,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 147 - " + time + ")";
+        appVersionStatus.textContent = "(v. 148 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
