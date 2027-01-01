@@ -567,7 +567,7 @@ main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-ra
  .diet-table thead th.diet-today-cell{border-top:2px solid #2787C7;border-radius:7px 7px 0 0}
  .diet-table tbody tr:last-child td.diet-today-cell{border-bottom:2px solid #2787C7;border-radius:0 0 7px 7px}
 .diet-status{display:block;width:100%;min-width:0;min-height:30px;margin:0;padding:3px 0;border:0;border-radius:0;background:#E1E8EE;color:#203747;font:700 clamp(7px,1.9vw,9px)/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
-.diet-status:not(.diet-skip):not(.diet-little):not(.diet-well){color:#E1E8EE}.diet-status option{background:#fff;color:#102F50}
+.diet-status:not(.diet-skip):not(.diet-little):not(.diet-well){background:transparent;color:transparent}.diet-status option{background:#fff;color:#102F50}
 .diet-status.diet-skip{background:#26323D;border-color:#26323D;color:#26323D}
 .diet-status.diet-little{background:#F2A0A0;border-color:#F2A0A0;color:#F2A0A0}
 .diet-status.diet-well{background:#34C759;border-color:#34C759;color:#34C759}
@@ -1571,7 +1571,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 173)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 174)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1596,7 +1596,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 173 - " + time + ")";
+        appVersionStatus.textContent = "(v. 174 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
