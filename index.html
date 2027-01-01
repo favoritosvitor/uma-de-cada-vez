@@ -562,8 +562,7 @@ main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-ra
 .diet-table thead th span{display:block;font-size:clamp(9px,2.4vw,11px);margin-top:2px}
 .diet-table .diet-meal-head,.diet-table .diet-meal-name{width:auto;text-align:left;padding-left:0}
 .diet-table .diet-meal-name{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;font-size:clamp(9px,2.4vw,11px);line-height:1.1;font-weight:800;color:#38566F;white-space:normal}.diet-table .diet-meal-time{font-size:9px;font-weight:700;line-height:1;color:#58748D}
-.diet-table thead th.diet-today{background:#83B1E1}
-.diet-table .diet-today-cell{background:#83B1E1}
+.diet-table thead th.diet-today{background:transparent;border:2px solid #000;border-radius:8px}
 .diet-status{display:block;width:100%;min-width:0;min-height:30px;margin:0;padding:3px 0;border:0;border-radius:0;background:#E1E8EE;color:#203747;font:700 clamp(7px,1.9vw,9px)/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
 .diet-status:not(.diet-skip):not(.diet-little):not(.diet-well){background:transparent;color:transparent}.diet-status option{background:#fff;color:#102F50}
 .diet-status.diet-skip{background:#26323D;border-color:#26323D;color:#26323D}
@@ -1060,7 +1059,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
       for(let d=0;d<7;d++){
         const date=new Date(start);date.setDate(start.getDate()+d);
         const isToday=date.getFullYear()+"-"+fmt(date.getMonth()+1)+"-"+fmt(date.getDate())===todayKey;
-        html+=`<th class="${isToday?"diet-today diet-today-cell":""}">${weekdays[d]}<span>${fmt(date.getDate())}/${monthShort(date).toLocaleUpperCase("pt-BR")}</span></th>`;
+        html+=`<th class="${isToday?"diet-today":""}">${weekdays[d]}<span>${fmt(date.getDate())}/${monthShort(date).toLocaleUpperCase("pt-BR")}</span></th>`;
       }
       html+="</tr></thead><tbody>";
       for(let m=0;m<meals.length;m++){
@@ -1569,7 +1568,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 180)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 181)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1594,7 +1593,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 180 - " + time + ")";
+        appVersionStatus.textContent = "(v. 181 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
