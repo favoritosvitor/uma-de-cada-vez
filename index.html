@@ -1023,11 +1023,34 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
     const monday=new Date(today);monday.setDate(today.getDate()-((today.getDay()+6)%7));
     const weeks=52;
     const fmt=n=>String(n).padStart(2,"0");
+    const dietWeekMemoryKey="uma-de-cada-vez-diet-last-open-week-v1";
+    const weekStartKey=date=>date.getFullYear()+"-"+fmt(date.getMonth()+1)+"-"+fmt(date.getDate());
+    const getRememberedWeek=()=>{
+      try{
+        const saved=localStorage.getItem(dietWeekMemoryKey);
+        if(!saved)return 0;
+        const parts=saved.split("-").map(Number);
+        if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return 0;
+        const remembered=new Date(parts[0],parts[1]-1,parts[2]);
+        remembered.setHours(0,0,0,0);
+        const diff=Math.round((remembered-monday)/604800000);
+        return diff>=0&&diff<weeks?diff:0;
+      }catch(_){return 0;}
+    };
+    const rememberWeek=index=>{
+      const date=new Date(monday);
+      date.setDate(monday.getDate()+index*7);
+      try{localStorage.setItem(dietWeekMemoryKey,weekStartKey(date));}catch(_){}
+    };
     const monthShort=date=>new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(date).replace(".","").toLowerCase();
     const weekRange=(start,end)=>start.getMonth()===end.getMonth()&&start.getFullYear()===end.getFullYear()?`${start.getDate()} a ${end.getDate()}/${monthShort(end)}`:`${start.getDate()}/${monthShort(start)} a ${end.getDate()}/${monthShort(end)}`;
     const todayKey=today.getFullYear()+"-"+fmt(today.getMonth()+1)+"-"+fmt(today.getDate());
     let html="";
-    const selectedWeek=Math.max(0,Math.min(weeks-1,Number(root.dataset.selectedWeek)||0));
+    const selectedWeek=root.dataset.selectedWeek!==undefined
+      ?Math.max(0,Math.min(weeks-1,Number(root.dataset.selectedWeek)||0))
+      :getRememberedWeek();
+    root.dataset.selectedWeek=String(selectedWeek);
+    rememberWeek(selectedWeek);
     for(let w=0;w<weeks;w++){
       const start=new Date(monday);start.setDate(monday.getDate()+w*7);
       const end=new Date(start);end.setDate(start.getDate()+6);
@@ -1054,11 +1077,11 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
     }
     const groupMarkup=(from,to,label)=>{if(from>to)return "";const months=new Map();for(let i=from;i<=to;i++){const a=new Date(monday);a.setDate(monday.getDate()+i*7);const key=a.getFullYear()+"-"+a.getMonth();if(!months.has(key))months.set(key,{date:a,items:[]});const b=new Date(a);b.setDate(a.getDate()+6);months.get(key).items.push(`<button type="button" class="diet-week-option" data-diet-week="${i}">${weekRange(a,b)}</button>`);}let monthHtml="";for(const group of months.values()){const monthLabel=new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(group.date).replace(".","");const monthDisplay=label==="Semanas posteriores"?monthLabel.toLocaleUpperCase("pt-BR"):monthLabel;monthHtml+=`<details class="diet-month-group"><summary>${monthDisplay}</summary><div class="diet-week-options">${group.items.join("")}</div></details>`;}return `<details class="diet-week-group"><summary>${label} · ${to-from+1}</summary><div class="diet-month-groups">${monthHtml}</div></details>`;};
     root.innerHTML=groupMarkup(0,selectedWeek-1,"Semanas anteriores")+html+groupMarkup(selectedWeek+1,weeks-1,"Semanas posteriores");
-    root.querySelectorAll("[data-diet-week]").forEach(button=>button.addEventListener("click",()=>{root.dataset.selectedWeek=button.dataset.dietWeek;renderDietCalendar();}));
+    root.querySelectorAll("[data-diet-week]").forEach(button=>button.addEventListener("click",()=>{root.dataset.selectedWeek=button.dataset.dietWeek;rememberWeek(Number(button.dataset.dietWeek));renderDietCalendar();}));
     const previous=root.querySelector(".diet-week-nav-prev");
     const next=root.querySelector(".diet-week-nav-next");
-    if(previous)previous.addEventListener("click",()=>{root.dataset.selectedWeek=String(Math.max(0,selectedWeek-1));renderDietCalendar();});
-    if(next)next.addEventListener("click",()=>{root.dataset.selectedWeek=String(Math.min(weeks-1,selectedWeek+1));renderDietCalendar();});
+    if(previous)previous.addEventListener("click",()=>{const index=Math.max(0,selectedWeek-1);root.dataset.selectedWeek=String(index);rememberWeek(index);renderDietCalendar();});
+    if(next)next.addEventListener("click",()=>{const index=Math.min(weeks-1,selectedWeek+1);root.dataset.selectedWeek=String(index);rememberWeek(index);renderDietCalendar();});
     root.querySelectorAll("[data-diet-date]").forEach(select=>select.addEventListener("change",()=>{
       const key=select.dataset.dietDate,index=Number(select.dataset.meal);
       state.dietLog=state.dietLog||{};
@@ -1544,7 +1567,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 171)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 172)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1569,7 +1592,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 171 - " + time + ")";
+        appVersionStatus.textContent = "(v. 172 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
