@@ -562,10 +562,8 @@ main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-ra
 .diet-table thead th span{display:block;font-size:clamp(9px,2.4vw,11px);margin-top:2px}
 .diet-table .diet-meal-head,.diet-table .diet-meal-name{width:auto;text-align:left;padding-left:0}
 .diet-table .diet-meal-name{display:flex;align-items:center;font-size:clamp(10px,2.7vw,12px);font-weight:800;color:#38566F;white-space:nowrap}
-.diet-table thead th.diet-today{background:#E4F2FC}
- .diet-table .diet-today-cell{border-left:4px solid #000000;border-right:4px solid #000000}
- .diet-table thead th.diet-today-cell{border-top:2px solid #000000;border-radius:7px 7px 0 0}
- .diet-table tbody tr:last-child td.diet-today-cell{border-bottom:2px solid #000000;border-radius:0 0 7px 7px}
+.diet-table thead th.diet-today{background:#83B1E1}
+.diet-table .diet-today-cell{background:#83B1E1}
 .diet-status{display:block;width:100%;min-width:0;min-height:30px;margin:0;padding:3px 0;border:0;border-radius:0;background:#E1E8EE;color:#203747;font:700 clamp(7px,1.9vw,9px)/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
 .diet-status:not(.diet-skip):not(.diet-little):not(.diet-well){background:transparent;color:transparent}.diet-status option{background:#fff;color:#102F50}
 .diet-status.diet-skip{background:#26323D;border-color:#26323D;color:#26323D}
@@ -1571,7 +1569,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 178)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 179)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1596,7 +1594,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 178 - " + time + ")";
+        appVersionStatus.textContent = "(v. 179 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
@@ -1623,6 +1621,6 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   });
 }
 </script>
-<!-- Reexecução de publicação v178 -->
+<!-- Reexecução de publicação v179 -->
 </body>
 </html>
