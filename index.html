@@ -565,7 +565,7 @@ main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-ra
 .diet-table thead th.diet-today{background:transparent;border:2px solid #000;border-radius:8px}
 .diet-status{display:block;width:100%;min-width:0;min-height:30px;margin:0;padding:3px 0;border:0;border-radius:0;background:#E1E8EE;color:#203747;font:700 clamp(7px,1.9vw,9px)/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
 .diet-status:not(.diet-skip):not(.diet-little):not(.diet-well){background:transparent;color:transparent}.diet-status option{background:#fff;color:#102F50}
-.diet-status.diet-skip{background:#26323D;border-color:#26323D;color:#26323D}
+.diet-status.diet-skip{background:#AABBC9;border-color:#AABBC9;color:#AABBC9}
 .diet-status.diet-little{background:#F2A0A0;border-color:#F2A0A0;color:#F2A0A0}
 .diet-status.diet-well{background:#34C759;border-color:#34C759;color:#34C759}
 @media(max-width:600px){.diet-week{padding:8px}.diet-table tbody{row-gap:0}.diet-table tr{column-gap:0;row-gap:0}.diet-table .diet-meal-name{font-size:9px;font-weight:800}.diet-table .diet-meal-time{font-size:8px}.diet-table thead th{font-size:11px}.diet-table thead th span{font-size:9px}.diet-status{min-height:29px;font-size:7px;padding-left:0;padding-right:0}}
@@ -1568,7 +1568,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 181)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 182)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1593,7 +1593,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 181 - " + time + ")";
+        appVersionStatus.textContent = "(v. 182 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
