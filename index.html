@@ -547,6 +547,19 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 .study-chart-empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:13px}
 .study-chart-legend{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin:8px 4px 0}
 
+
+/* Planejamento alimentar semanal */
+.diet-week{margin:18px 0 22px;background:#FFFFFF;border-radius:18px;padding:12px;box-shadow:0 8px 24px #315b7c16}
+.diet-week-title{font-size:14px;font-weight:800;color:#174D7A;margin:2px 0 10px}
+.diet-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;overflow-x:auto;padding-bottom:3px}
+.diet-day{min-width:0;background:#F3F7FA;border:1px solid #D7E2EB;border-radius:12px;padding:7px 5px}
+.diet-day.diet-today{border:2px solid #287DB5;padding:6px 4px}
+.diet-day-heading{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:7px;color:#174D7A}
+.diet-day-heading strong{font-size:11px}.diet-day-heading span{font-size:10px;font-weight:750}
+.diet-meal{display:block;margin:6px 0 0;min-width:0}
+.diet-meal span{display:block;font-size:9px;font-weight:750;color:#38566F;margin-bottom:2px;white-space:nowrap}
+.diet-meal input{width:100%;min-width:0;padding:5px 4px;border-radius:7px;font-size:10px;line-height:1.2;background:#fff;border:1px solid #D7E2EB;color:#102F50}
+@media(max-width:600px){.diet-week{overflow-x:auto}.diet-week-grid{min-width:690px}}
 </style>
 </head>
 <body>
@@ -561,6 +574,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
     <button class="icon-btn" id="tasksPageBtn" type="button">Tarefas</button>
     <button class="icon-btn" id="studyPageBtn" type="button">Estudos</button>
     <button class="icon-btn" id="gymPageBtn" type="button">Academia</button>
+    <button class="icon-btn" id="dietPageBtn" type="button">Dieta</button>
   </div>
 </header>
 
@@ -602,6 +616,11 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 <section id="gymScreen" class="screen">
   <div class="page-head"><h1>Academia</h1></div>
   <div id="gymCalendar"></div>
+</section>
+<section id="dietScreen" class="screen">
+  <div class="page-head"><h1>Dieta</h1></div>
+  <p class="sub">Planejamento semanal das seis refeições. Toque em um campo para registrar o que pretende comer.</p>
+  <div id="dietCalendar"></div>
 </section>
 </main>
 </div>
@@ -653,7 +672,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
   const SYNC_CONFIG_KEY = "uma-de-cada-vez-supabase-config-v1";
   const SYNC_SESSION_KEY = "uma-de-cada-vez-supabase-session-v1";
   const $ = id => document.getElementById(id);
-  const fresh = () => ({active:null, queue:[], done:[], deleted:[], completedIds:[], ledger:[], studyLog:{}, gymLog:{}});
+  const fresh = () => ({active:null, queue:[], done:[], deleted:[], completedIds:[], ledger:[], studyLog:{}, gymLog:{}, dietLog:{}});
   let state = load();
   let toastTimer;
   let syncTimer = null;
@@ -674,7 +693,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
       if(!raw) return fresh();
       const parsed = JSON.parse(raw);
       if(!parsed || !Array.isArray(parsed.queue) || !Array.isArray(parsed.done)) return fresh();
-      const loaded={active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[], completedIds: Array.isArray(parsed.completedIds)?parsed.completedIds:parsed.done.map(t=>t&&t.id).filter(Boolean), ledger:Array.isArray(parsed.ledger)?parsed.ledger:[],studyLog:parsed.studyLog&&typeof parsed.studyLog==="object"?parsed.studyLog:{},gymLog:parsed.gymLog&&typeof parsed.gymLog==="object"?parsed.gymLog:{}};
+      const loaded={active: parsed.active || null, queue: parsed.queue, done: parsed.done, deleted: Array.isArray(parsed.deleted)?parsed.deleted:[], completedIds: Array.isArray(parsed.completedIds)?parsed.completedIds:parsed.done.map(t=>t&&t.id).filter(Boolean), ledger:Array.isArray(parsed.ledger)?parsed.ledger:[],studyLog:parsed.studyLog&&typeof parsed.studyLog==="object"?parsed.studyLog:{},gymLog:parsed.gymLog&&typeof parsed.gymLog==="object"?parsed.gymLog:{},dietLog:parsed.dietLog&&typeof parsed.dietLog==="object"?parsed.dietLog:{}};
       ensureLedger(loaded);
       ensureLocalTaskEmojis(loaded);
       return loaded;
@@ -806,7 +825,9 @@ button:hover:not(:disabled){filter:brightness(1.09)}
     Object.keys(remote.studyLog||{}).forEach(day=>{const a=local.studyLog&&local.studyLog[day],b=remote.studyLog[day];if(a&&b&&(Date.parse(b.updatedAt||"")||0)>(Date.parse(a.updatedAt||"")||0))studyLog[day]=b;});
     const gymLog={...(remote.gymLog||{}),...(local.gymLog||{})};
     Object.keys(remote.gymLog||{}).forEach(day=>{const a=local.gymLog&&local.gymLog[day],b=remote.gymLog[day];if(a&&b&&(Date.parse(b.updatedAt||"")||0)>(Date.parse(a.updatedAt||"")||0))gymLog[day]=b;});
-    const merged={active,queue,done,deleted:[...deleted],completedIds,ledger,studyLog,gymLog};
+    const dietLog={...(remote.dietLog||{}),...(local.dietLog||{})};
+    Object.keys(remote.dietLog||{}).forEach(day=>{const a=local.dietLog&&local.dietLog[day],b=remote.dietLog[day];if(a&&b&&(Date.parse(b.updatedAt||"")||0)>(Date.parse(a.updatedAt||"")||0))dietLog[day]=b;});
+    const merged={active,queue,done,deleted:[...deleted],completedIds,ledger,studyLog,gymLog,dietLog};
     ensureLocalTaskEmojis(merged);
     promoteNextFor(merged);
     return merged;
@@ -986,12 +1007,48 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
       save();renderGymCalendar();
     }));
   }
+  function renderDietCalendar(){
+    const root=$("dietCalendar");if(!root)return;
+    const meals=["Desjejum","Lanche","Almoço","Lanche","Jantar","Lanche"];
+    const weekdays=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
+    const today=new Date();today.setHours(0,0,0,0);
+    const monday=new Date(today);monday.setDate(today.getDate()-((today.getDay()+6)%7));
+    const weeks=52;
+    const fmt=n=>String(n).padStart(2,"0");
+    let html="";
+    for(let w=0;w<weeks;w++){
+      const start=new Date(monday);start.setDate(monday.getDate()+w*7);
+      const end=new Date(start);end.setDate(start.getDate()+6);
+      html+=`<section class="diet-week"><div class="diet-week-title">Semana ${w+1} · ${fmt(start.getDate())}/${fmt(start.getMonth()+1)} a ${fmt(end.getDate())}/${fmt(end.getMonth()+1)}/${end.getFullYear()}</div><div class="diet-week-grid">`;
+      for(let d=0;d<7;d++){
+        const date=new Date(start);date.setDate(start.getDate()+d);
+        const key=date.getFullYear()+"-"+fmt(date.getMonth()+1)+"-"+fmt(date.getDate());
+        const item=state.dietLog&&state.dietLog[key]||{};
+        const values=Array.isArray(item.meals)?item.meals:[];
+        html+=`<article class="diet-day${key===today.getFullYear()+"-"+fmt(today.getMonth()+1)+"-"+fmt(today.getDate())?" diet-today":""}"><div class="diet-day-heading"><strong>${weekdays[d]}</strong><span>${fmt(date.getDate())}/${fmt(date.getMonth()+1)}</span></div>${meals.map((meal,i)=>`<label class="diet-meal"><span>${meal}</span><input type="text" maxlength="100" data-diet-date="${key}" data-meal="${i}" aria-label="${meal} em ${fmt(date.getDate())}/${fmt(date.getMonth()+1)}" value="${escapeHtml(values[i]||"")}" placeholder="..."></label>`).join("")}</article>`;
+      }
+      html+="</div></section>";
+    }
+    root.innerHTML=html;
+    root.querySelectorAll("[data-diet-date]").forEach(input=>input.addEventListener("change",()=>{
+      const key=input.dataset.dietDate,index=Number(input.dataset.meal);
+      state.dietLog=state.dietLog||{};
+      const entry=state.dietLog[key]||{meals:[]};
+      const values=Array.isArray(entry.meals)?entry.meals.slice(0,6):[];
+      while(values.length<6)values.push("");
+      values[index]=input.value;
+      state.dietLog[key]={meals:values,updatedAt:new Date().toISOString()};
+      save();
+    }));
+  }
   function showPage(page){
     $("manageScreen").classList.toggle("active",page==="tasks");
     $("studyScreen").classList.toggle("active",page==="study");
     $("gymScreen").classList.toggle("active",page==="gym");
+    $("dietScreen").classList.toggle("active",page==="diet");
     if(page==="study")renderStudyCalendar();
     if(page==="gym")renderGymCalendar();
+    if(page==="diet")renderDietCalendar();
   }
   function updateSyncButton(){
     const button=$("syncBtn");
@@ -1367,7 +1424,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
         if(!data || !Array.isArray(data.queue) || !Array.isArray(data.done) || (data.active!==null && typeof data.active!=="object")) throw new Error();
         if(!confirm("Importar este backup substituirá a fila e o histórico atuais. Continuar?")) return;
         const importedDeleted=Array.isArray(data.deleted)?data.deleted:[];
-        state={active:data.active||null,queue:data.queue,done:data.done,deleted:[...new Set([...(state.deleted||[]),...importedDeleted])],studyLog:data.studyLog&&typeof data.studyLog==="object"?data.studyLog:(state.studyLog||{})};
+        state={active:data.active||null,queue:data.queue,done:data.done,deleted:[...new Set([...(state.deleted||[]),...importedDeleted])],studyLog:data.studyLog&&typeof data.studyLog==="object"?data.studyLog:(state.studyLog||{}),gymLog:data.gymLog&&typeof data.gymLog==="object"?data.gymLog:(state.gymLog||{}),dietLog:data.dietLog&&typeof data.dietLog==="object"?data.dietLog:(state.dietLog||{})};
         const merged=mergeStates(state,fresh()); state=merged; promoteNext(); save(); render(); showToast("Backup importado.");
       }catch(e){showToast("Arquivo inválido ou incompatível.");}
       $("importFile").value="";
@@ -1378,6 +1435,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
   $("tasksPageBtn").addEventListener("click",()=>showPage("tasks"));
   $("studyPageBtn").addEventListener("click",()=>showPage("study"));
   $("gymPageBtn").addEventListener("click",()=>showPage("gym"));
+  $("dietPageBtn").addEventListener("click",()=>showPage("diet"));
   // Navegação horizontal entre as duas páginas, sem interferir na rolagem vertical.
   let swipeStart=null;
   document.addEventListener("touchstart",e=>{
@@ -1391,15 +1449,17 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
     swipeStart=null;
     if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
     const onGym=$("gymScreen").classList.contains("active");
+    const onDiet=$("dietScreen").classList.contains("active");
     const onStudy=$("studyScreen").classList.contains("active");
     const onTasks=$("manageScreen").classList.contains("active");
-    // Limites da navegação: Tarefas → Medicina → Academia.
-    // Não avançar além da Academia nem voltar antes de Tarefas.
+    // Limites da navegação: Tarefas → Medicina → Academia → Dieta.
     if(dx<0){
       if(onTasks)showPage("study");
       else if(onStudy)showPage("gym");
+      else if(onGym)showPage("diet");
     }else if(dx>0){
-      if(onGym)showPage("study");
+      if(onDiet)showPage("gym");
+      else if(onGym)showPage("study");
       else if(onStudy)showPage("tasks");
     }
   },{passive:true});
@@ -1453,7 +1513,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 138)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 139)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
