@@ -1028,7 +1028,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
     for(let w=0;w<weeks;w++){
       const start=new Date(monday);start.setDate(monday.getDate()+w*7);
       const end=new Date(start);end.setDate(start.getDate()+6);
-      html+=`<section class="diet-week"><div class="diet-week-title">Semana ${w+1} · ${fmt(start.getDate())}/${fmt(start.getMonth()+1)} a ${fmt(end.getDate())}/${fmt(end.getMonth()+1)}/${end.getFullYear()}</div><div class="diet-table-scroll"><table class="diet-table"><thead><tr><th class="diet-meal-head"></th>`;
+      html+=`<section class="diet-week"><div class="diet-week-title">Semana ${w+1} · ${fmt(start.getDate())}/${fmt(start.getMonth()+1)} a ${fmt(end.getDate())}/${fmt(end.getMonth()+1)}</div><div class="diet-table-scroll"><table class="diet-table"><thead><tr><th class="diet-meal-head"></th>`;
       for(let d=0;d<7;d++){
         const date=new Date(start);date.setDate(start.getDate()+d);
         html+=`<th class="${date.getFullYear()+"-"+fmt(date.getMonth()+1)+"-"+fmt(date.getDate())===todayKey?"diet-today":""}">${weekdays[d]}<span>${fmt(date.getDate())}/${fmt(date.getMonth()+1)}</span></th>`;
@@ -1534,7 +1534,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 154)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 155)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
