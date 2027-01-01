@@ -551,20 +551,20 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 /* Planejamento alimentar semanal em matriz */
 .diet-week{margin:18px 0 22px;background:#FFFFFF;border-radius:18px;padding:12px;box-shadow:0 8px 24px #315b7c16}
 .diet-week-title{font-size:14px;font-weight:800;color:#174D7A;margin:2px 0 10px}
-.diet-table-scroll{overflow-x:auto;overscroll-behavior-x:contain}
-.diet-table{width:100%;min-width:640px;border-collapse:separate;border-spacing:4px;table-layout:fixed}
-.diet-table th,.diet-table td{padding:4px 2px;text-align:center}
-.diet-table thead th{font-size:10px;color:#174D7A;font-weight:800}
-.diet-table thead th span{display:block;font-size:9px;margin-top:2px}
-.diet-table .diet-meal-head,.diet-table .diet-meal-name{width:82px;text-align:left;padding-left:5px}
-.diet-table .diet-meal-name{font-size:10px;color:#38566F;white-space:nowrap}
+.diet-table-scroll{width:100%;overflow:hidden}
+.diet-table{width:100%;min-width:0;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.diet-table th,.diet-table td{padding:3px 1px;text-align:center;min-width:0}
+.diet-table thead th{font-size:clamp(8px,2.2vw,10px);color:#174D7A;font-weight:800;white-space:nowrap}
+.diet-table thead th span{display:block;font-size:clamp(7px,1.9vw,9px);margin-top:2px}
+.diet-table .diet-meal-head,.diet-table .diet-meal-name{width:76px;text-align:left;padding-left:4px}
+.diet-table .diet-meal-name{font-size:clamp(8px,2.1vw,10px);color:#38566F;white-space:nowrap}
 .diet-table thead th.diet-today{background:#E4F2FC;border-radius:7px}
-.diet-status{width:100%;min-width:0;min-height:31px;padding:4px 1px;border:1px solid #D7E2EB;border-radius:7px;background:#E1E8EE;color:#203747;font:700 9px/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
+.diet-status{display:block;width:100%;min-width:0;min-height:30px;padding:3px 0;border:1px solid #D7E2EB;border-radius:6px;background:#E1E8EE;color:#203747;font:700 clamp(7px,1.9vw,9px)/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
 .diet-status option{background:#fff;color:#102F50}
 .diet-status.diet-skip{background:#26323D;border-color:#26323D;color:#fff}
 .diet-status.diet-little{background:#F2A0A0;border-color:#D97878;color:#5A2020}
 .diet-status.diet-well{background:#34C759;border-color:#22A447;color:#103B20}
-@media(max-width:600px){.diet-week{padding:9px}.diet-table{min-width:620px}.diet-table .diet-meal-head,.diet-table .diet-meal-name{width:76px}}
+@media(max-width:600px){.diet-week{padding:8px}.diet-table{border-spacing:2px}.diet-table .diet-meal-head,.diet-table .diet-meal-name{width:58px}.diet-table .diet-meal-name{font-size:8px}.diet-table thead th{font-size:8px}.diet-table thead th span{font-size:7px}.diet-status{min-height:29px;font-size:7px}}
 </style>
 </head>
 <body>
@@ -1531,7 +1531,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 140)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 141)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1556,7 +1556,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 140 - " + time + ")";
+        appVersionStatus.textContent = "(v. 141 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
