@@ -561,7 +561,7 @@ main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-ra
 .diet-table thead th{font-size:clamp(8px,2.2vw,10px);color:#174D7A;font-weight:800;white-space:nowrap}
 .diet-table thead th span{display:block;font-size:clamp(7px,1.9vw,9px);margin-top:2px}
 .diet-table .diet-meal-head,.diet-table .diet-meal-name{width:auto;text-align:left;padding-left:0}
-.diet-table .diet-meal-name{font-size:clamp(8px,2.1vw,10px);color:#38566F;white-space:nowrap}
+.diet-table .diet-meal-name{display:flex;align-items:center;font-size:clamp(8px,2.1vw,10px);color:#38566F;white-space:nowrap}
 .diet-table thead th.diet-today{background:#E4F2FC;border-radius:7px}
 .diet-status{display:block;width:100%;min-width:0;min-height:30px;margin:0;padding:3px 0;border:0;border-radius:0;background:#E1E8EE;color:#203747;font:700 clamp(7px,1.9vw,9px)/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
 .diet-status:not(.diet-skip):not(.diet-little):not(.diet-well){color:#E1E8EE}.diet-status option{background:#fff;color:#102F50}
@@ -1536,7 +1536,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 160)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 161)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1561,7 +1561,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 160 - " + time + ")";
+        appVersionStatus.textContent = "(v. 161 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
