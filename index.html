@@ -557,7 +557,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 .diet-table th,.diet-table td{padding:2px 0;text-align:center;min-width:0;overflow:hidden}
 .diet-table thead th{font-size:clamp(8px,2.2vw,10px);color:#174D7A;font-weight:800;white-space:nowrap}
 .diet-table thead th span{display:block;font-size:clamp(7px,1.9vw,9px);margin-top:2px}
-.diet-table .diet-meal-head,.diet-table .diet-meal-name{width:18%;text-align:left;padding-left:3px}
+.diet-table .diet-meal-head,.diet-table .diet-meal-name{width:13%;text-align:left;padding-left:0}
 .diet-table .diet-meal-name{font-size:clamp(8px,2.1vw,10px);color:#38566F;white-space:nowrap}
 .diet-table thead th.diet-today{background:#E4F2FC;border-radius:7px}
 .diet-status{display:block;width:100%;min-width:0;min-height:30px;padding:3px 0;border:1px solid #D7E2EB;border-radius:6px;background:#E1E8EE;color:#203747;font:700 clamp(7px,1.9vw,9px)/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
@@ -565,7 +565,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 .diet-status.diet-skip{background:#26323D;border-color:#26323D;color:#fff}
 .diet-status.diet-little{background:#F2A0A0;border-color:#D97878;color:#5A2020}
 .diet-status.diet-well{background:#34C759;border-color:#22A447;color:#103B20}
-@media(max-width:600px){.diet-week{padding:8px}.diet-table{border-spacing:1px}.diet-table .diet-meal-head,.diet-table .diet-meal-name{width:18%;padding-left:2px}.diet-table .diet-meal-name{font-size:8px}.diet-table thead th{font-size:8px}.diet-table thead th span{font-size:7px}.diet-status{min-height:29px;font-size:7px;padding-left:0;padding-right:0}}
+@media(max-width:600px){.diet-week{padding:8px}.diet-table{border-spacing:1px}.diet-table .diet-meal-head,.diet-table .diet-meal-name{width:13%;padding-left:0}.diet-table .diet-meal-name{font-size:8px}.diet-table thead th{font-size:8px}.diet-table thead th span{font-size:7px}.diet-status{min-height:29px;font-size:7px;padding-left:0;padding-right:0}}
 </style>
 </head>
 <body>
@@ -625,7 +625,6 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 </section>
 <section id="dietScreen" class="screen">
   <div class="page-head"><h1>Dieta</h1></div>
-  <p class="sub">Planejamento semanal das seis refeições. Toque em um campo para registrar o que pretende comer.</p>
   <div id="dietCalendar"></div>
 </section>
 </main>
@@ -1532,7 +1531,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 143)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 144)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1557,7 +1556,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 143 - " + time + ")";
+        appVersionStatus.textContent = "(v. 144 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
