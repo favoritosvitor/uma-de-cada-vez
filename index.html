@@ -1023,12 +1023,14 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
     const monday=new Date(today);monday.setDate(today.getDate()-((today.getDay()+6)%7));
     const weeks=52;
     const fmt=n=>String(n).padStart(2,"0");
+    const monthShort=date=>new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(date).replace(".","").toLowerCase();
+    const weekRange=(start,end)=>start.getMonth()===end.getMonth()&&start.getFullYear()===end.getFullYear()?`${start.getDate()} a ${end.getDate()}/${monthShort(end)}`:`${start.getDate()}/${monthShort(start)} a ${end.getDate()}/${monthShort(end)}`;
     const todayKey=today.getFullYear()+"-"+fmt(today.getMonth()+1)+"-"+fmt(today.getDate());
     let html="";
     for(let w=0;w<weeks;w++){
       const start=new Date(monday);start.setDate(monday.getDate()+w*7);
       const end=new Date(start);end.setDate(start.getDate()+6);
-      html+=`<section class="diet-week"><div class="diet-week-title">${fmt(start.getDate())}/${fmt(start.getMonth()+1)} a ${fmt(end.getDate())}/${fmt(end.getMonth()+1)}</div><div class="diet-table-scroll"><table class="diet-table"><thead><tr><th class="diet-meal-head"></th>`;
+      html+=`<section class="diet-week"><div class="diet-week-title">${weekRange(start,end)}</div><div class="diet-table-scroll"><table class="diet-table"><thead><tr><th class="diet-meal-head"></th>`;
       for(let d=0;d<7;d++){
         const date=new Date(start);date.setDate(start.getDate()+d);
         html+=`<th class="${date.getFullYear()+"-"+fmt(date.getMonth()+1)+"-"+fmt(date.getDate())===todayKey?"diet-today":""}">${weekdays[d]}<span>${fmt(date.getDate())}/${fmt(date.getMonth()+1)}</span></th>`;
@@ -1534,7 +1536,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 158)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 159)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1559,7 +1561,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 153 - " + time + ")";
+        appVersionStatus.textContent = "(v. 159 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
