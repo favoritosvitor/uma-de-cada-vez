@@ -561,7 +561,7 @@ main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-ra
 .diet-table thead th{font-size:clamp(11px,2.8vw,13px);color:#174D7A;font-weight:800;white-space:nowrap}
 .diet-table thead th span{display:block;font-size:clamp(9px,2.4vw,11px);margin-top:2px}
 .diet-table .diet-meal-head,.diet-table .diet-meal-name{width:auto;text-align:left;padding-left:0}
-.diet-table .diet-meal-name{display:flex;align-items:center;font-size:clamp(10px,2.7vw,12px);font-weight:800;color:#38566F;white-space:nowrap}
+.diet-table .diet-meal-name{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;font-size:clamp(9px,2.4vw,11px);line-height:1.1;font-weight:800;color:#38566F;white-space:normal}.diet-table .diet-meal-time{font-size:9px;font-weight:700;line-height:1;color:#58748D}
 .diet-table thead th.diet-today{background:#83B1E1}
 .diet-table .diet-today-cell{background:#83B1E1}
 .diet-status{display:block;width:100%;min-width:0;min-height:30px;margin:0;padding:3px 0;border:0;border-radius:0;background:#E1E8EE;color:#203747;font:700 clamp(7px,1.9vw,9px)/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
@@ -569,7 +569,7 @@ main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-ra
 .diet-status.diet-skip{background:#26323D;border-color:#26323D;color:#26323D}
 .diet-status.diet-little{background:#F2A0A0;border-color:#F2A0A0;color:#F2A0A0}
 .diet-status.diet-well{background:#34C759;border-color:#34C759;color:#34C759}
-@media(max-width:600px){.diet-week{padding:8px}.diet-table tbody{row-gap:0}.diet-table tr{column-gap:0;row-gap:0}.diet-table .diet-meal-name{font-size:10px;font-weight:800}.diet-table thead th{font-size:11px}.diet-table thead th span{font-size:9px}.diet-status{min-height:29px;font-size:7px;padding-left:0;padding-right:0}}
+@media(max-width:600px){.diet-week{padding:8px}.diet-table tbody{row-gap:0}.diet-table tr{column-gap:0;row-gap:0}.diet-table .diet-meal-name{font-size:9px;font-weight:800}.diet-table .diet-meal-time{font-size:8px}.diet-table thead th{font-size:11px}.diet-table thead th span{font-size:9px}.diet-status{min-height:29px;font-size:7px;padding-left:0;padding-right:0}}
 </style>
 </head>
 <body>
@@ -1018,7 +1018,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
   }
   function renderDietCalendar(){
     const root=$("dietCalendar");if(!root)return;
-    const meals=["Desjejum","Lanche","Almoço","Lanche","Jantar","Lanche"];
+    const meals=[{name:"Desjejum",time:"7h"},{name:"Lanche",time:"9h"},{name:"Almoço",time:"12h"},{name:"Lanche",time:"15h"},{name:"Jantar",time:"18h"},{name:"Lanche",time:"21h"}];
     const weekdays=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
     const today=new Date();today.setHours(0,0,0,0);
     const monday=new Date(today);monday.setDate(today.getDate()-((today.getDay()+6)%7));
@@ -1064,14 +1064,14 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
       }
       html+="</tr></thead><tbody>";
       for(let m=0;m<meals.length;m++){
-        html+=`<tr><th scope="row" class="diet-meal-name">${meals[m]}</th>`;
+        html+=`<tr><th scope="row" class="diet-meal-name"><span class="diet-meal-label">${meals[m].name}</span><span class="diet-meal-time">${meals[m].time}</span></th>`;
         for(let d=0;d<7;d++){
           const date=new Date(start);date.setDate(start.getDate()+d);
           const key=date.getFullYear()+"-"+fmt(date.getMonth()+1)+"-"+fmt(date.getDate());
           const item=state.dietLog&&state.dietLog[key]||{};
           const values=Array.isArray(item.meals)?item.meals:[];
           const value=["skip","little","well"].includes(values[m])?values[m]:"";
-          html+=`<td class="${key===todayKey?"diet-today-cell":""}"><select class="diet-status ${value? "diet-"+value:""}" data-diet-date="${key}" data-meal="${m}" aria-label="${meals[m]} em ${fmt(date.getDate())}/${fmt(date.getMonth()+1)}"><option value="" ${!value?"selected":""}>—</option><option value="skip" ${value==="skip"?"selected":""}>Pulei</option><option value="little" ${value==="little"?"selected":""}>Pouco</option><option value="well" ${value==="well"?"selected":""}>Bom</option></select></td>`;
+          html+=`<td><select class="diet-status ${value? "diet-"+value:""}" data-diet-date="${key}" data-meal="${m}" aria-label="${meals[m].name} ${meals[m].time} em ${fmt(date.getDate())}/${fmt(date.getMonth()+1)}"><option value="" ${!value?"selected":""}>—</option><option value="skip" ${value==="skip"?"selected":""}>Pulei</option><option value="little" ${value==="little"?"selected":""}>Pouco</option><option value="well" ${value==="well"?"selected":""}>Bom</option></select></td>`;
         }
         html+="</tr>";
       }
@@ -1569,7 +1569,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 179)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 180)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1594,7 +1594,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 179 - " + time + ")";
+        appVersionStatus.textContent = "(v. 180 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
