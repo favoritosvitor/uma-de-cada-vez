@@ -551,7 +551,7 @@ button:hover:not(:disabled){filter:brightness(1.09)}
 
 /* Planejamento alimentar semanal em matriz */
 main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-radius:18px;padding:12px;box-shadow:0 8px 24px #315b7c16}
-.diet-week-title{font-size:14px;font-weight:800;color:#174D7A;margin:2px 0 10px}.diet-week-group{margin:10px 0;border-radius:12px;background:#E8EEF3;color:#36536B;overflow:hidden}.diet-week-group summary{padding:12px 14px;font-weight:750;cursor:pointer;list-style:none;text-align:center}.diet-week-group summary::-webkit-details-marker{display:none}.diet-week-group summary{position:relative;padding-right:38px}.diet-week-group summary:after{content:"⌄";position:absolute;right:14px;top:50%;transform:translateY(-50%)}.diet-week-group[open] summary:after{content:"⌃"}.diet-week-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 10px 10px}.diet-week-option{padding:9px 8px;border:0;border-radius:8px;background:#fff;color:#36536B;text-align:left;font-size:12px}.diet-month-groups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0 8px 8px}.diet-month-group{min-width:0;margin:0;border-radius:9px;background:#F5F8FA;overflow:hidden}.diet-month-group[open]{grid-column:1/-1}.diet-month-group summary{padding:10px 2px;font-size:13px;font-weight:700;text-align:center;cursor:pointer;list-style:none}.diet-month-group summary::-webkit-details-marker{display:none}.diet-month-group summary:after{content:"⌄";float:right}.diet-month-group[open] summary:after{content:"⌃"}.diet-month-group .diet-week-options{padding:0 8px 8px}.diet-week-chevron{display:none}
+.diet-week-title{font-size:14px;font-weight:800;color:#174D7A;margin:2px 0 10px}.diet-week-group{margin:10px 0;border-radius:12px;background:#E8EEF3;color:#36536B;overflow:hidden}.diet-week-group summary{padding:12px 14px;font-weight:750;cursor:pointer;list-style:none;text-align:center}.diet-week-group summary::-webkit-details-marker{display:none}.diet-week-group summary{position:relative;padding-right:38px}.diet-week-group summary:after{content:"⌄";position:absolute;right:14px;top:50%;transform:translateY(-50%)}.diet-week-group[open] summary:after{content:"⌃"}.diet-week-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 10px 10px}.diet-week-option{padding:9px 8px;border:0;border-radius:8px;background:#fff;color:#36536B;text-align:left;font-size:12px}.diet-month-groups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0 8px 8px}.diet-month-group{min-width:0;margin:0;border-radius:9px;background:#F5F8FA;overflow:hidden}.diet-month-group[open]{grid-column:1/-1}.diet-month-group summary{position:relative;box-sizing:border-box;padding:10px 17px 10px 2px;font-size:13px;font-weight:700;text-align:center;cursor:pointer;list-style:none}.diet-month-group summary::-webkit-details-marker{display:none}.diet-month-group summary:after{content:"⌄";position:absolute;right:5px;top:50%;transform:translateY(-50%)}.diet-month-group[open] summary:after{content:"⌃"}.diet-month-group .diet-week-options{padding:0 8px 8px}.diet-week-chevron{display:none}
 .diet-table-scroll{width:100%;overflow:hidden}.diet-week-title{width:100%;display:flex;align-items:center;justify-content:space-between;border:0;background:transparent;text-align:left;cursor:pointer}.diet-week-content{display:none}.diet-week-open .diet-week-content{display:block}.diet-week-chevron{font-size:18px;line-height:1;transition:transform .18s}.diet-week-open .diet-week-chevron{transform:rotate(180deg)}
 .diet-table{display:block;width:100%;min-width:0;max-width:100%;border:0;border-collapse:collapse;border-spacing:0;table-layout:fixed}
 .diet-table thead{display:block;width:100%}.diet-table tbody{display:grid;width:100%;row-gap:0}
@@ -1582,7 +1582,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // Versão e acompanhamento transparente da atualização do aplicativo.
 const appVersionStatus=document.getElementById("appCheckStatus");
-if(appVersionStatus)appVersionStatus.textContent="(v. 193)";
+if(appVersionStatus)appVersionStatus.textContent="(v. 194)";
 if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
  window.addEventListener("load",async()=>{
   let reloading=false,detectedAt=0,elapsedTimer=null;
@@ -1604,7 +1604,7 @@ if("serviceWorker" in navigator && (location.protocol==="https:" || location.hos
   try{
    const registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});
    const last=localStorage.getItem("uma-de-cada-vez-last-installed-v1");
-   if(appVersionStatus&&last){const time=new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date(Number(last)));appVersionStatus.textContent="(v. 193 - "+time+")";}
+   if(appVersionStatus&&last){const time=new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date(Number(last)));appVersionStatus.textContent="(v. 194 - "+time+")";}
    const check=async manual=>{
     if(!navigator.onLine){if(manual){show();say("Sem conexão. Conecte-se à internet para verificar a versão.");}return;}
     if(checked)checked.textContent="Última verificação: "+clock(Date.now());
