@@ -565,9 +565,9 @@ main{margin-top:-28px}.diet-week{margin:18px 0 22px;background:#FFFFFF;border-ra
 .diet-table thead th.diet-today{background:transparent;border:2px solid #000;border-radius:8px}
 .diet-status{display:block;width:100%;min-width:0;min-height:30px;margin:0;padding:3px 0;border:0;border-radius:0;background:#E1E8EE;color:#203747;font:700 clamp(7px,1.9vw,9px)/1.1 system-ui,sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
 .diet-status:not(.diet-skip):not(.diet-little):not(.diet-well){background:transparent;color:transparent}.diet-status option{background:#fff;color:#102F50}
-.diet-status.diet-skip{background:#71818F;border-color:#71818F;color:#71818F}
-.diet-status.diet-little{background:#F2A0A0;border-color:#F2A0A0;color:#F2A0A0}
-.diet-status.diet-well{background:#34C759;border-color:#34C759;color:#34C759}
+.diet-status.diet-skip{background:#D32F2F;border-color:#D32F2F;color:#D32F2F}
+.diet-status.diet-little{background:#F9B600;border-color:#F9B600;color:#F9B600}
+.diet-status.diet-well{background:#2E7D32;border-color:#2E7D32;color:#2E7D32}
 @media(max-width:600px){.diet-week{padding:8px}.diet-table tbody{row-gap:0}.diet-table tr{column-gap:0;row-gap:0}.diet-table .diet-meal-name{font-size:9px;font-weight:800}.diet-table .diet-meal-time{font-size:8px}.diet-table thead th{font-size:11px}.diet-table thead th span{font-size:9px}.diet-status{min-height:29px;font-size:7px;padding-left:0;padding-right:0}}
 </style>
 </head>
@@ -1076,7 +1076,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
       }
       html+="</tbody></table></div></div></section>";
     }
-    const groupMarkup=(from,to,label)=>{if(from>to)return "";const months=new Map();for(let i=from;i<=to;i++){const a=new Date(monday);a.setDate(monday.getDate()+i*7);const key=a.getFullYear()+"-"+a.getMonth();if(!months.has(key))months.set(key,{date:a,items:[]});const b=new Date(a);b.setDate(a.getDate()+6);months.get(key).items.push(`<button type="button" class="diet-week-option" data-diet-week="${i}">${weekRange(a,b)}</button>`);}let monthHtml="";for(const group of months.values()){const monthLabel=new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(group.date).replace(".","");const monthDisplay=label==="Semanas posteriores"?monthLabel.toLocaleUpperCase("pt-BR"):monthLabel;monthHtml+=`<details class="diet-month-group"><summary>${monthDisplay}</summary><div class="diet-week-options">${group.items.join("")}</div></details>`;}return `<details class="diet-week-group"><summary>${label} · ${to-from+1}</summary><div class="diet-month-groups">${monthHtml}</div></details>`;};
+    const groupMarkup=(from,to,label)=>{if(from>to)return "";const months=new Map();for(let i=from;i<=to;i++){const a=new Date(monday);a.setDate(monday.getDate()+i*7);const key=a.getFullYear()+"-"+a.getMonth();if(!months.has(key))months.set(key,{date:a,items:[]});const b=new Date(a);b.setDate(a.getDate()+6);months.get(key).items.push(`<button type="button" class="diet-week-option" data-diet-week="${i}">${weekRange(a,b)}</button>`);}let monthHtml="";for(const group of months.values()){const monthLabel=new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(group.date).replace(".","");const monthDisplay=label==="Semanas posteriores"?monthLabel.toLocaleUpperCase("pt-BR"):monthLabel;monthHtml+=`<details class="diet-month-group"><summary>${monthDisplay}</summary><div class="diet-week-options">${group.items.join("")}</div></details>`;}return `<details class="diet-week-group"><summary>${label}</summary><div class="diet-month-groups">${monthHtml}</div></details>`;};
     root.innerHTML=groupMarkup(0,selectedWeek-1,"Semanas anteriores")+html+groupMarkup(selectedWeek+1,weeks-1,"Semanas posteriores");
     root.querySelectorAll("[data-diet-week]").forEach(button=>button.addEventListener("click",()=>{root.dataset.selectedWeek=button.dataset.dietWeek;rememberWeek(Number(button.dataset.dietWeek));renderDietCalendar();}));
     const previous=root.querySelector(".diet-week-nav-prev");
@@ -1568,7 +1568,7 @@ root.innerHTML=head+'<div class="study-chart-scroll"><svg viewBox="0 0 '+width+'
 <script>
 // A versão é exibida imediatamente, sem depender do Service Worker.
 const appVersionStatus = document.getElementById("appCheckStatus");
-if (appVersionStatus) appVersionStatus.textContent = "(v. 183)";
+if (appVersionStatus) appVersionStatus.textContent = "(v. 184)";
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", async () => {
@@ -1593,7 +1593,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const lastInstalledAt = localStorage.getItem("uma-de-cada-vez-last-installed-v1");
       if (appVersionStatus && lastInstalledAt) {
         const time = new Intl.DateTimeFormat("pt-BR", {hour:"2-digit",minute:"2-digit"}).format(new Date(Number(lastInstalledAt)));
-        appVersionStatus.textContent = "(v. 183 - " + time + ")";
+        appVersionStatus.textContent = "(v. 184 - " + time + ")";
       }
       const checkForUpdate = () => {
         if (navigator.onLine) registration.update().catch(() => {});
